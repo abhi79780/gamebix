@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Coming Soon — Gamebix"
+  description="This Gamebix feature is coming soon. Meanwhile, enjoy free instant browser games."
+  canonicalPath="/coming-soon"
+  activeNav="none"
+>
+  <section class="max-w-xl mx-auto my-10 rounded-3xl bg-[#240a47] border border-white/20 p-8 sm:p-10 text-center space-y-4">
+    <div class="w-14 h-14 rounded-2xl bg-[#a800ff]/25 border border-[#b54cff]/50 flex items-center justify-center mx-auto text-[#d4f72a]">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>
+    </div>
+
+    <h1 id="coming-soon-title" class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+      COMING <span class="text-[#d4f72a]">SOON</span>
+    </h1>
+
+    <p id="coming-soon-desc" class="text-sm sm:text-base text-white/80 leading-relaxed">
+      We're working on this section. Check back soon, or jump right into our free browser games!
+    </p>
+
+    <div class="pt-2">
+      <a
+        href="/"
+        class="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors"
+      >
+        Back to Games
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const params = new URLSearchParams(window.location.search);
+    const section = (params.get('section') || '').trim().toLowerCase();
+    const titleEl = document.getElementById('coming-soon-title');
+    const descEl = document.getElementById('coming-soon-desc');
+    const labels = {
+      community: 'Community',
+      merch: 'Gamebix Merch',
+      discord: 'Discord',
+      forum: 'Forum',
+      leaderboard: 'Leaderboard',
+      youtube: 'YouTube',
+      x: 'X (Twitter)',
+      instagram: 'Instagram',
+    };
+    const label = labels[section];
+    if (label && titleEl && descEl) {
+      titleEl.innerHTML = `${label} <span class="text-[#d4f72a]">Coming Soon</span>`;
+      descEl.textContent = `${label} is not live yet. We'll launch it soon—meanwhile, enjoy free browser games on Gamebix!`;
+    }
+  })();
+</script>

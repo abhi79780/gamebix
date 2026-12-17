@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy Policy — Gamebix"
+  description="Learn how Gamebix handles browser storage, cookies, consent, and third-party Playgama game embeds."
+  canonicalPath="/privacy"
+  activeNav="none"
+>
+  <article class="max-w-3xl space-y-6 text-sm sm:text-base text-white/80 leading-relaxed">
+    <header>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+        Privacy <span class="text-[#b54cff]">Policy</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-white/55 mt-1">Last updated: December 2026</p>
+    </header>
+
+    <section class="rounded-2xl bg-[#171021] border border-white/10 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">1. No User Accounts or Databases</h2>
+      <p>
+        Gamebix does not require registration or login, and we do not operate a user database. We do not collect your name, email address, or personal profile when you browse Gamebix.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#171021] border border-white/10 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">2. Local Browser Storage</h2>
+      <p>
+        To provide core site features, Gamebix stores the following preferences in your browser's <code class="text-[#b54cff]">localStorage</code>:
+      </p>
+      <ul class="list-disc pl-5 space-y-1 text-white/75">
+        <li><strong class="text-white">Favourites</strong> (<code class="text-xs">gamebix_favourites</code>): Games you bookmark on this device.</li>
+        <li><strong class="text-white">Recently Played</strong> (<code class="text-xs">gamebix_recent</code>): Games you open on this device.</li>
+        <li><strong class="text-white">Consent Choice</strong> (<code class="text-xs">gamebix_consent</code>): Your Accept or Reject choice for third-party game embeds.</li>
+      </ul>
+    </section>
+
+    <section class="rounded-2xl bg-[#171021] border border-white/10 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">3. Third-Party Game Embeds (Playgama)</h2>
+      <p>
+        Games on Gamebix are embedded from Playgama. No third-party game iframe or advertising script is loaded before you click <strong>Accept</strong>. When you accept, Playgama's embedded game frame may set cookies or process technical data (such as IP address and device information) to deliver the game and display ads in accordance with Playgama's privacy policy.
+      </p>
+      <div class="pt-2">
+        <button
+          type="button"
+          id="privacy-open-consent"
+          class="px-5 py-2.5 rounded-full bg-[#a800ff] hover:bg-[#b54cff] text-white text-sm font-bold transition-colors cursor-pointer"
+        >
+          Manage Cookie Preferences
+        </button>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('privacy-open-consent');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (window.gamebixConsent) {
+          window.gamebixConsent.openBanner();
+        }
+      });
+    }
+  })();
+</script>

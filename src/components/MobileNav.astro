@@ -1,0 +1,145 @@
+---
+import { SIDEBAR_CATEGORIES } from '../lib/categories';
+import CategoryIcon from './CategoryIcon.astro';
+
+interface Props {
+  activeCategory?: string;
+}
+
+const { activeCategory = 'all' } = Astro.props;
+---
+
+<!-- Mobile bottom navigation bar -->
+<nav
+  class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#171021]/95 backdrop-blur-md border-t border-white/10 px-2 py-1.5 flex items-center justify-around"
+  aria-label="Mobile navigation"
+>
+  <a
+    href="/"
+    class:list={[
+      'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold',
+      activeCategory === 'all' ? 'text-[#b54cff]' : 'text-white/75',
+    ]}
+  >
+    <CategoryIcon name="gamepad" class="w-5 h-5" />
+    <span>Games</span>
+  </a>
+  <a
+    href="/2-player-games"
+    class:list={[
+      'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold',
+      activeCategory === '2_player' ? 'text-[#b54cff]' : 'text-white/75',
+    ]}
+  >
+    <CategoryIcon name="two_player" class="w-5 h-5" />
+    <span>2 Player</span>
+  </a>
+  <a
+    href="/favourites"
+    class:list={[
+      'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold',
+      activeCategory === 'favourites' ? 'text-[#b54cff]' : 'text-white/75',
+    ]}
+  >
+    <CategoryIcon name="heart" class="w-5 h-5" />
+    <span>Favourites</span>
+  </a>
+  <a
+    href="/search"
+    class:list={[
+      'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold',
+      activeCategory === 'search' ? 'text-[#b54cff]' : 'text-white/75',
+    ]}
+  >
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+    <span>Search</span>
+  </a>
+  <button
+    type="button"
+    id="mobile-categories-btn"
+    aria-expanded="false"
+    aria-controls="mobile-categories-drawer"
+    class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold text-white/75 hover:text-white"
+  >
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </svg>
+    <span>Categories</span>
+  </button>
+</nav>
+
+<!-- Mobile category drawer -->
+<div
+  id="mobile-categories-drawer"
+  class="md:hidden fixed inset-0 z-50 hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-label="All Categories"
+>
+  <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
+  <div class="absolute bottom-0 inset-x-0 bg-[#171021] border-t border-white/15 rounded-t-3xl p-5 max-h-[75vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold text-white">Categories</h2>
+      <button
+        type="button"
+        id="mobile-drawer-close"
+        class="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20"
+        aria-label="Close categories"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5">
+      {SIDEBAR_CATEGORIES.map((cat) => {
+        const isActive = activeCategory === cat.slug;
+        return (
+          <a
+            href={cat.href}
+            class:list={[
+              'flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border text-sm font-semibold transition-colors',
+              isActive
+                ? 'bg-[#a800ff] border-[#b54cff] text-white'
+                : 'bg-[#0d0814]/70 border-white/10 text-white/85 hover:border-[#b54cff]/60',
+            ]}
+          >
+            <CategoryIcon name={cat.icon} class="w-4 h-4 shrink-0" />
+            <span class="truncate">{cat.label}</span>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('mobile-categories-btn');
+    const drawer = document.getElementById('mobile-categories-drawer');
+    const closeBtn = document.getElementById('mobile-drawer-close');
+    const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+    if (!btn || !drawer) return;
+
+    const openDrawer = () => {
+      drawer.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+    };
+    const closeDrawer = () => {
+      drawer.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+
+    btn.addEventListener('click', openDrawer);
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    if (backdrop) backdrop.addEventListener('click', closeDrawer);
+  })();
+</script>

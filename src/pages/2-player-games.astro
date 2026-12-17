@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameCard from '../components/GameCard.astro';
+import EmptyCatalogState from '../components/EmptyCatalogState.astro';
+import { getGamesCatalog } from '../lib/playgama';
+
+const catalog = await getGamesCatalog();
+const twoPlayerGames = catalog.games.filter(
+  (g) => g.categories.includes('2_player') || g.categories.includes('2-player')
+);
+---
+
+<BaseLayout
+  title="2 Player Games — Play Free Online on Gamebix"
+  description="Play free 2 player browser games with a friend on the same device or online. Instant play on Gamebix with no downloads."
+  canonicalPath="/2-player-games"
+  activeNav="games"
+>
+  <section aria-labelledby="two-player-heading">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 id="two-player-heading" class="text-2xl sm:text-3xl font-extrabold text-white">
+          2 Player <span class="text-[#b54cff]">Games</span>
+        </h1>
+        {catalog.status === 'ok' && (
+          <p class="text-sm text-white/65 mt-1">
+            {twoPlayerGames.length} {twoPlayerGames.length === 1 ? 'game' : 'games'} available
+          </p>
+        )}
+      </div>
+
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#171021] border border-white/15 hover:border-[#b54cff] text-xs sm:text-sm font-semibold text-white/90 hover:text-white transition-colors"
+      >
+        <span aria-hidden="true">←</span>
+        <span>All Games</span>
+      </a>
+    </div>
+
+    {catalog.status !== 'ok' ? (
+      <EmptyCatalogState status={catalog.status} message={catalog.message} />
+    ) : twoPlayerGames.length === 0 ? (
+      <div class="rounded-2xl bg-[#171021] border border-white/10 p-8 text-center">
+        <p class="text-white/80 font-semibold mb-2">No 2 Player games are currently listed in the catalog.</p>
+        <p class="text-sm text-white/60 mb-5">Check back later or explore other categories.</p>
+        <a
+          href="/"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#a800ff] hover:bg-[#b54cff] text-white text-sm font-bold transition-colors"
+        >
+          Back to Home
+        </a>
+      </div>
+    ) : (
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5">
+        {twoPlayerGames.map((game) => (
+          <GameCard game={game} size="small" />
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

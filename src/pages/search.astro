@@ -1,0 +1,243 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmptyCatalogState from '../components/EmptyCatalogState.astro';
+import { getGamesCatalog } from '../lib/playgama';
+import { formatCategoryName } from '../lib/categories';
+
+const catalog = await getGamesCatalog();
+const searchableGames = catalog.games.map((g) => ({
+  slug: g.slug,
+  title: g.title,
+  thumbnail: g.thumbnail,
+  categories: g.categories,
+}));
+---
+
+<BaseLayout
+  title="Search Games — Gamebix"
+  description="Search and filter free online browser games on Gamebix by title or category."
+  canonicalPath="/search"
+  activeNav="games"
+>
+  <section aria-labelledby="search-heading" class="space-y-6">
+    <div>
+      <h1 id="search-heading" class="text-2xl sm:text-3xl font-extrabold text-white">
+        Search <span class="text-[#b54cff]">Games</span>
+      </h1>
+      <p class="text-sm text-white/65 mt-1">
+        Find games by name or filter by category.
+      </p>
+    </div>
+
+    {catalog.status !== 'ok' ? (
+      <EmptyCatalogState status={catalog.status} message={catalog.message} />
+    ) : (
+      <>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <label for="page-search-input" class="sr-only">Search games</label>
+            <svg
+              class="w-4 h-4 text-[#b54cff] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="page-search-input"
+              type="search"
+              placeholder="Search games..."
+              autocomplete="off"
+              class="w-full h-11 pl-11 pr-4 rounded-full bg-[#171021] border border-[#b54cff]/40 text-sm text-white placeholder-white/55 focus:border-[#b54cff]"
+            />
+          </div>
+          <button
+            type="button"
+            id="search-reset-btn"
+            class="px-5 h-11 rounded-full bg-[#171021] border border-white/15 hover:border-[#b54cff] text-sm font-semibold text-white/85 hover:text-white transition-colors cursor-pointer"
+          >
+            Clear Filters
+          </button>
+        </div>
+
+        <!-- Category filter pills -->
+        <div id="category-filter-pills" class="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          <button
+            type="button"
+            data-cat="all"
+            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#a800ff] text-white border border-[#b54cff] cursor-pointer transition-colors"
+          >
+            All ({catalog.games.length})
+          </button>
+          {catalog.categories.map((cat) => (
+            <button
+              type="button"
+              data-cat={cat}
+              class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#171021] text-white/80 border border-white/15 hover:border-[#b54cff] cursor-pointer transition-colors"
+            >
+              {formatCategoryName(cat)}
+            </button>
+          ))}
+        </div>
+
+        <p id="search-results-count" class="text-xs sm:text-sm text-white/65"></p>
+
+        <div
+          id="search-results-grid"
+          class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5"
+        ></div>
+
+        <div id="search-empty-state" class="hidden rounded-2xl bg-[#171021] border border-white/10 p-8 text-center">
+          <p class="text-white/85 font-semibold mb-1">No matching games found</p>
+          <p class="text-sm text-white/60">Try a different search term or clear the category filter.</p>
+        </div>
+
+        <script
+          id="gamebix-catalog-data"
+          type="application/json"
+          set:html={JSON.stringify(searchableGames)}
+        />
+      </>
+    )}
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const dataEl = document.getElementById('gamebix-catalog-data');
+    if (!dataEl) return;
+
+    let games = [];
+    try {
+      games = JSON.parse(dataEl.textContent || '[]');
+    } catch {
+      games = [];
+    }
+
+    const input = document.getElementById('page-search-input');
+    const headerInput = document.getElementById('header-search');
+    const resetBtn = document.getElementById('search-reset-btn');
+    const grid = document.getElementById('search-results-grid');
+    const countEl = document.getElementById('search-results-count');
+    const emptyEl = document.getElementById('search-empty-state');
+    const pills = Array.from(document.querySelectorAll('.cat-pill'));
+
+    const params = new URLSearchParams(window.location.search);
+    let currentQuery = (params.get('q') || '').trim();
+    let currentCat = (params.get('cat') || 'all').trim().toLowerCase();
+
+    if (input) input.value = currentQuery;
+    if (headerInput && currentQuery) headerInput.value = currentQuery;
+
+    const updatePillStyles = () => {
+      pills.forEach((pill) => {
+        const cat = pill.getAttribute('data-cat') || 'all';
+        const active = cat === currentCat;
+        pill.className = active
+          ? 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#a800ff] text-white border border-[#b54cff] cursor-pointer transition-colors'
+          : 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#171021] text-white/80 border border-white/15 hover:border-[#b54cff] cursor-pointer transition-colors';
+      });
+    };
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const render = () => {
+      const q = currentQuery.toLowerCase();
+      const filtered = games.filter((g) => {
+        const matchesCat =
+          currentCat === 'all' ||
+          (Array.isArray(g.categories) && g.categories.includes(currentCat));
+        const matchesQuery =
+          !q ||
+          (g.title && g.title.toLowerCase().includes(q)) ||
+          (Array.isArray(g.categories) && g.categories.some((c) => c.includes(q)));
+        return matchesCat && matchesQuery;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'game' : 'games'}`;
+      }
+
+      if (!grid || !emptyEl) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      grid.innerHTML = filtered
+        .map(
+          (g) => `
+          <a href="/games/${encodeURIComponent(g.slug)}" class="group block focus-visible:outline-none">
+            <article class="flex flex-col">
+              <div class="relative overflow-hidden bg-[#171021] border border-white/10 game-card-hover rounded-xl aspect-[16/10]">
+                ${
+                  g.thumbnail
+                    ? `<img src="${escapeHtml(g.thumbnail)}" alt="${escapeHtml(g.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />`
+                    : `<div class="w-full h-full flex items-center justify-center bg-[#171021] text-white/40 text-xs px-3 text-center">${escapeHtml(g.title)}</div>`
+                }
+              </div>
+              <h3 class="mt-2 font-semibold text-white/95 group-hover:text-[#b54cff] transition-colors truncate text-xs sm:text-[13px]">
+                ${escapeHtml(g.title)}
+              </h3>
+            </article>
+          </a>
+        `
+        )
+        .join('');
+    };
+
+    const syncUrl = () => {
+      const next = new URLSearchParams();
+      if (currentQuery) next.set('q', currentQuery);
+      if (currentCat && currentCat !== 'all') next.set('cat', currentCat);
+      const qs = next.toString();
+      const target = qs ? `/search?${qs}` : '/search';
+      window.history.replaceState({}, '', target);
+    };
+
+    if (input) {
+      input.addEventListener('input', (e) => {
+        currentQuery = (e.target.value || '').trim();
+        syncUrl();
+        render();
+      });
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        currentCat = (pill.getAttribute('data-cat') || 'all').toLowerCase();
+        updatePillStyles();
+        syncUrl();
+        render();
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        currentQuery = '';
+        currentCat = 'all';
+        if (input) input.value = '';
+        updatePillStyles();
+        syncUrl();
+        render();
+      });
+    }
+
+    updatePillStyles();
+    render();
+  })();
+</script>

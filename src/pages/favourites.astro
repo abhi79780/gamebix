@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Favourites & Recently Played — Gamebix"
+  description="View your favourite and recently played browser games saved locally in your browser on Gamebix."
+  canonicalPath="/favourites"
+  activeNav="games"
+>
+  <div class="space-y-10">
+    <!-- Favourites -->
+    <section aria-labelledby="favourites-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h1 id="favourites-heading" class="text-2xl sm:text-3xl font-extrabold text-white">
+            Your <span class="text-[#b54cff]">Favourites</span>
+          </h1>
+          <p class="text-sm text-white/65 mt-1">Saved locally in your browser.</p>
+        </div>
+        <button
+          type="button"
+          id="clear-favourites-btn"
+          class="hidden px-4 py-2 rounded-full bg-[#171021] border border-white/15 hover:border-[#b54cff] text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer"
+        >
+          Clear Favourites
+        </button>
+      </div>
+
+      <div id="favourites-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5"></div>
+
+      <div id="favourites-empty" class="rounded-2xl bg-[#171021] border border-white/10 p-8 text-center">
+        <p class="text-white/85 font-semibold mb-2">No favourite games yet</p>
+        <p class="text-sm text-white/60 mb-5">Open any game and click the Favourite button to save it here.</p>
+        <a
+          href="/"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#a800ff] hover:bg-[#b54cff] text-white text-sm font-bold transition-colors"
+        >
+          Explore Games
+        </a>
+      </div>
+    </section>
+
+    <!-- Recently Played -->
+    <section aria-labelledby="recent-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 id="recent-heading" class="text-xl sm:text-2xl font-extrabold text-white">
+            Recently <span class="text-[#b54cff]">Played</span>
+          </h2>
+          <p class="text-sm text-white/65 mt-1">Your recent game sessions on this device.</p>
+        </div>
+        <button
+          type="button"
+          id="clear-recent-btn"
+          class="hidden px-4 py-2 rounded-full bg-[#171021] border border-white/15 hover:border-[#b54cff] text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer"
+        >
+          Clear History
+        </button>
+      </div>
+
+      <div id="recent-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5"></div>
+
+      <div id="recent-empty" class="rounded-2xl bg-[#171021] border border-white/10 p-8 text-center">
+        <p class="text-white/85 font-semibold mb-2">No recently played games</p>
+        <p class="text-sm text-white/60">Games you open will appear here automatically.</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const FAV_KEY = 'gamebix_favourites';
+    const RECENT_KEY = 'gamebix_recent';
+
+    const escapeHtml = (str) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const readList = (key) => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const renderSection = (key, gridId, emptyId, clearBtnId) => {
+      const grid = document.getElementById(gridId);
+      const empty = document.getElementById(emptyId);
+      const clearBtn = document.getElementById(clearBtnId);
+      if (!grid || !empty) return;
+
+      const items = readList(key).filter((x) => x && x.slug && x.title);
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+
+      grid.innerHTML = items
+        .map(
+          (g) => `
+          <a href="/games/${encodeURIComponent(g.slug)}" class="group block focus-visible:outline-none">
+            <article class="flex flex-col">
+              <div class="relative overflow-hidden bg-[#171021] border border-white/10 game-card-hover rounded-xl aspect-[16/10]">
+                ${
+                  g.thumbnail
+                    ? `<img src="${escapeHtml(g.thumbnail)}" alt="${escapeHtml(g.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />`
+                    : `<div class="w-full h-full flex items-center justify-center bg-[#171021] text-white/40 text-xs px-3 text-center">${escapeHtml(g.title)}</div>`
+                }
+              </div>
+              <h3 class="mt-2 font-semibold text-white/95 group-hover:text-[#b54cff] transition-colors truncate text-xs sm:text-[13px]">
+                ${escapeHtml(g.title)}
+              </h3>
+            </article>
+          </a>
+        `
+        )
+        .join('');
+    };
+
+    const refresh = () => {
+      renderSection(FAV_KEY, 'favourites-grid', 'favourites-empty', 'clear-favourites-btn');
+      renderSection(RECENT_KEY, 'recent-grid', 'recent-empty', 'clear-recent-btn');
+    };
+
+    const clearFavBtn = document.getElementById('clear-favourites-btn');
+    if (clearFavBtn) {
+      clearFavBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(FAV_KEY);
+        } catch {}
+        refresh();
+      });
+    }
+
+    const clearRecentBtn = document.getElementById('clear-recent-btn');
+    if (clearRecentBtn) {
+      clearRecentBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(RECENT_KEY);
+        } catch {}
+        refresh();
+      });
+    }
+
+    refresh();
+  })();
+</script>

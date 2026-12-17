@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found — Gamebix"
+  description="The page you are looking for could not be found on Gamebix."
+  canonicalPath="/404"
+  activeNav="none"
+>
+  <section class="max-w-xl mx-auto my-12 rounded-2xl bg-[#171021] border border-white/10 p-8 sm:p-10 text-center">
+    <p class="text-5xl font-extrabold text-[#b54cff] mb-3">404</p>
+    <h1 class="text-2xl font-bold text-white mb-2">Page Not Found</h1>
+    <p class="text-sm sm:text-base text-white/75 mb-6">
+      The game or page you requested doesn't exist or may have moved.
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/"
+        class="px-6 py-2.5 rounded-full bg-[#a800ff] hover:bg-[#b54cff] text-white text-sm font-bold transition-colors"
+      >
+        Back to Home
+      </a>
+      <a
+        href="/search"
+        class="px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold transition-colors"
+      >
+        Search Games
+      </a>
+    </div>
+  </section>
+</BaseLayout>

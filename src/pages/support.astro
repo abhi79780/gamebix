@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Support — Gamebix"
+  description="Get help playing browser games on Gamebix, troubleshooting game loading, fullscreen, or cookie preferences."
+  canonicalPath="/support"
+  activeNav="support"
+>
+  <section class="max-w-3xl space-y-6">
+    <div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        GAMEBIX <span class="text-[#d4f72a]">SUPPORT</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/75 mt-2">
+        Quick answers to common questions about playing on Gamebix.
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      <div class="rounded-2xl bg-[#240a47] border border-white/15 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-white mb-1.5">Why isn't a game loading?</h2>
+        <p class="text-sm text-white/80 leading-relaxed">
+          Make sure you have accepted cookies when prompted on the game page—Playgama's embedded games require consent before loading. If a game still doesn't load, try disabling strict ad/script blockers for Gamebix or refreshing the page.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-[#240a47] border border-white/15 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-white mb-1.5">Do I need an account or download?</h2>
+        <p class="text-sm text-white/80 leading-relaxed">
+          No. All games run directly in your browser with no signup or installation required. You can optionally install Gamebix as a web app using the <strong>Download</strong> button in the header.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-[#240a47] border border-white/15 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-white mb-1">Still need help?</h2>
+          <p class="text-sm text-white/80">Reach out to our team directly.</p>
+        </div>
+        <a
+          href="/contact"
+          class="px-5 py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors"
+        >
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

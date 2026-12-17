@@ -1,0 +1,57 @@
+import type { APIRoute } from 'astro';
+import { getGamesCatalog } from '../lib/playgama';
+import { HOME_CATEGORY_TILES } from '../lib/categories';
+
+const SITE_URL = 'https://gamebix.xyz';
+
+export const GET: APIRoute = async () => {
+  const catalog = await getGamesCatalog();
+
+  const staticRoutes = [
+    '/',
+    '/categories',
+    '/2-player-games',
+    '/search',
+    '/favourites',
+    '/support',
+    '/about',
+    '/contact',
+    '/privacy',
+    '/terms',
+    '/cookies',
+    '/coming-soon',
+  ];
+
+  const categorySlugs = new Set<string>();
+  for (const cat of HOME_CATEGORY_TILES) {
+    if (cat.slug !== 'more') {
+      categorySlugs.add(cat.slug);
+    }
+  }
+  for (const cat of catalog.categories) {
+    categorySlugs.add(cat);
+  }
+
+  const urls = [
+    ...staticRoutes,
+    ...Array.from(categorySlugs).map((c) => `/category/${c}`),
+    ...catalog.games.map((g) => `/games/${g.slug}`),
+  ];
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (path) => `  <url>
+    <loc>${SITE_URL}${path}</loc>
+  </url>`
+  )
+  .join('\n')}
+</urlset>`;
+
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+    },
+  });
+};

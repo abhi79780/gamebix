@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameCard from '../components/GameCard.astro';
+import EmptyCatalogState from '../components/EmptyCatalogState.astro';
+import CategoryTileIcon from '../components/CategoryTileIcon.astro';
+import { getGamesCatalog } from '../lib/playgama';
+import { HOME_CATEGORY_TILES } from '../lib/categories';
+
+const catalog = await getGamesCatalog();
+const totalGames = catalog.games.length;
+
+const trendingPool = catalog.games.filter((g) => g.categories.includes('trending_now'));
+const trendingGames = (trendingPool.length > 0 ? trendingPool : catalog.games).slice(0, 6);
+
+const newPool = catalog.games.filter((g) => g.categories.includes('new'));
+const newGames = (newPool.length > 0 ? newPool : catalog.games.slice(6, 12)).slice(0, 6);
+
+const popularPool = catalog.games.filter((g) => g.categories.includes('recommended'));
+const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice(12, 18)).slice(0, 6);
+---
+
+<BaseLayout
+  title="Gamebix — Play Free Online Games Instantly"
+  description="Discover free online browser games on Gamebix. Play instantly with no download required on phone, tablet, and desktop."
+  canonicalPath="/"
+  activeNav="games"
+>
+  <!-- Big Heading -->
+  <section class="text-center pt-2 sm:pt-4 pb-6">
+    <h1 class="font-display font-bold uppercase tracking-tight leading-[0.98] text-4xl sm:text-5xl md:text-6xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] inline-block">
+      <span class="inline-flex items-center justify-center gap-2 sm:gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 sm:w-12 sm:h-12 rounded-2xl bg-[#6d28d9] border border-white/25 -rotate-12 shadow-md" aria-hidden="true">
+          <svg class="w-5 h-5 sm:w-7 sm:h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 6H7a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h.5a2 2 0 0 0 1.6-.8l1.2-1.6a2 2 0 0 1 3.4 0l1.2 1.6a2 2 0 0 0 1.6.8H17a5 5 0 0 0 5-5v-2a5 5 0 0 0-5-5Zm-8 7H7v2H5v-2H3v-2h2V9h2v2h2v2Zm6.5 1a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm3-3a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z" />
+          </svg>
+        </span>
+        <span>PLAY FREE</span>
+        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-[#d4f72a] -mt-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="16" x2="12" y2="6" />
+          <line x1="12" y1="18" x2="19" y2="12" />
+          <line x1="14" y1="21" x2="21" y2="19" />
+        </svg>
+      </span>
+      <br />
+      <span class="inline-flex items-center justify-center gap-2 sm:gap-3 mt-1">
+        <span>ONLINE GAMES</span>
+        <svg class="w-7 h-7 sm:w-10 sm:h-10 text-[#facc15] rotate-12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14v2H5v-2z" />
+        </svg>
+      </span>
+    </h1>
+
+    <p class="mt-3 text-sm sm:text-base font-semibold text-white/90">
+      Discover <span class="text-[#d4f72a] font-extrabold">{totalGames} games</span> and play instantly in your browser.
+    </p>
+  </section>
+
+  <!-- Hero Banner -->
+  <section class="relative max-w-[960px] mx-auto mb-6" aria-label="Featured artwork">
+    <div class="relative overflow-hidden rounded-[36px] sm:rounded-[52px] border-2 border-white/25 bg-[#240a47] shadow-[0_16px_48px_rgba(0,0,0,0.45)] aspect-[16/7]">
+      <img
+        src="/hero-banner.jpg"
+        alt="Stylized 3D gaming world with a controller, crown, coins, and treasure chest"
+        class="w-full h-full object-cover"
+      />
+    </div>
+  </section>
+
+  <!-- Three Feature Pills -->
+  <section class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-10" aria-label="Platform highlights">
+    <div class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#2a0d54]/90 border border-white/20 text-xs sm:text-sm font-bold text-white shadow-sm">
+      <svg class="w-4 h-4 text-[#d6b8ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17 6H7a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h.5a2 2 0 0 0 1.6-.8l1.2-1.6a2 2 0 0 1 3.4 0l1.2 1.6a2 2 0 0 0 1.6.8H17a5 5 0 0 0 5-5v-2a5 5 0 0 0-5-5Z" />
+      </svg>
+      <span>Play Instantly</span>
+    </div>
+
+    <div class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#2a0d54]/90 border border-white/20 text-xs sm:text-sm font-bold text-white shadow-sm">
+      <svg class="w-4 h-4 text-[#d6b8ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      </svg>
+      <span>No Download</span>
+    </div>
+
+    <div class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#2a0d54]/90 border border-white/20 text-xs sm:text-sm font-bold text-white shadow-sm">
+      <svg class="w-4 h-4 text-[#d6b8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+      </svg>
+      <span>In Your Browser</span>
+    </div>
+  </section>
+
+  <!-- TRENDING GAMES -->
+  <section class="mb-10" aria-labelledby="trending-heading">
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <h2 id="trending-heading" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide flex items-center gap-2.5">
+        <svg class="w-6 h-6 text-[#b54cff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M17 6H7a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h.5a2 2 0 0 0 1.6-.8l1.2-1.6a2 2 0 0 1 3.4 0l1.2 1.6a2 2 0 0 0 1.6.8H17a5 5 0 0 0 5-5v-2a5 5 0 0 0-5-5Z" />
+        </svg>
+        <span>TRENDING <span class="text-[#d4f72a]">GAMES</span></span>
+      </h2>
+      <a
+        href="/search?filter=trending"
+        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
+      >
+        <span>View All</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    {catalog.status !== 'ok' ? (
+      <EmptyCatalogState status={catalog.status} message={catalog.message} />
+    ) : (
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {trendingGames.map((game) => (
+          <GameCard game={game} />
+        ))}
+      </div>
+    )}
+  </section>
+
+  <!-- GAME CATEGORIES -->
+  <section class="mb-10" aria-labelledby="categories-heading">
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <h2 id="categories-heading" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide flex items-center gap-2.5">
+        <svg class="w-6 h-6 text-[#b54cff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="7" cy="7" r="3.5" />
+          <circle cx="17" cy="7" r="3.5" />
+          <circle cx="7" cy="17" r="3.5" />
+          <circle cx="17" cy="17" r="3.5" />
+        </svg>
+        <span>GAME <span class="text-[#d4f72a]">CATEGORIES</span></span>
+      </h2>
+      <a
+        href="/categories"
+        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
+      >
+        <span>View All</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-3">
+      {HOME_CATEGORY_TILES.map((tile) => (
+        <a
+          href={tile.href}
+          class="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#2a0e54]/85 hover:bg-[#3b1673] border border-white/20 hover:border-[#d4f72a]/70 py-3.5 px-2 transition-all game-card-hover"
+        >
+          <span class:list={['w-10 h-10 rounded-xl flex items-center justify-center shadow-inner', tile.iconBg]}>
+            <CategoryTileIcon name={tile.icon} class="w-5 h-5 text-white" />
+          </span>
+          <span class="text-xs font-bold text-white/95 group-hover:text-[#d4f72a] truncate max-w-full">
+            {tile.label}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- NEW GAMES -->
+  <section class="mb-10" aria-labelledby="new-heading">
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <h2 id="new-heading" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide flex items-center gap-2.5">
+        <svg class="w-6 h-6 text-[#b54cff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+        </svg>
+        <span>NEW <span class="text-[#d4f72a]">GAMES</span></span>
+      </h2>
+      <a
+        href="/search?filter=new"
+        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
+      >
+        <span>View All</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    {catalog.status !== 'ok' ? (
+      <div class="rounded-2xl bg-[#240a47]/80 border border-white/15 p-6 text-center text-sm text-white/70">
+        New games will appear here once Playgama catalog is connected.
+      </div>
+    ) : (
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {newGames.map((game) => (
+          <GameCard game={game} />
+        ))}
+      </div>
+    )}
+  </section>
+
+  <!-- POPULAR GAMES -->
+  <section class="mb-4" aria-labelledby="popular-heading">
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <h2 id="popular-heading" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide flex items-center gap-2.5">
+        <svg class="w-6 h-6 text-[#b54cff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6m12 5h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22m7-7.34V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+        <span>POPULAR <span class="text-[#d4f72a]">GAMES</span></span>
+      </h2>
+      <a
+        href="/search?filter=popular"
+        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
+      >
+        <span>View All</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    {catalog.status !== 'ok' ? (
+      <div class="rounded-2xl bg-[#240a47]/80 border border-white/15 p-6 text-center text-sm text-white/70">
+        Popular games will appear here once Playgama catalog is connected.
+      </div>
+    ) : (
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {popularGames.map((game) => (
+          <GameCard game={game} />
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

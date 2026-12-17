@@ -1,0 +1,34 @@
+---
+import { SIDEBAR_CATEGORIES } from '../lib/categories';
+import CategoryIcon from './CategoryIcon.astro';
+
+interface Props {
+  activeCategory?: string;
+}
+
+const { activeCategory = 'all' } = Astro.props;
+---
+
+<aside class="hidden md:flex flex-col shrink-0 w-[60px] pt-1" aria-label="Game categories">
+  <nav class="sticky top-22 bg-[#171021]/95 border border-white/10 rounded-[30px] py-3 px-2 flex flex-col items-center gap-1.5 shadow-lg">
+    {SIDEBAR_CATEGORIES.map((cat) => {
+      const isActive = activeCategory === cat.slug;
+      return (
+        <a
+          href={cat.href}
+          title={cat.label}
+          aria-label={cat.label}
+          aria-current={isActive ? 'page' : undefined}
+          class:list={[
+            'w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200',
+            isActive
+              ? 'bg-[#a800ff] text-white shadow-[0_0_16px_rgba(168,0,255,0.65)]'
+              : 'text-white/70 hover:text-white hover:bg-white/10',
+          ]}
+        >
+          <CategoryIcon name={cat.icon} class="w-5 h-5" />
+        </a>
+      );
+    })}
+  </nav>
+</aside>

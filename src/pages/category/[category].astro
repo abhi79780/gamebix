@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import EmptyCatalogState from '../../components/EmptyCatalogState.astro';
+import { getGamesCatalog } from '../../lib/playgama';
+import { HOME_CATEGORY_TILES, formatCategoryName } from '../../lib/categories';
+
+export async function getStaticPaths() {
+  const catalog = await getGamesCatalog();
+  const slugSet = new Set<string>();
+
+  for (const cat of HOME_CATEGORY_TILES) {
+    if (cat.slug !== 'more') {
+      slugSet.add(cat.slug);
+    }
+  }
+  for (const cat of catalog.categories) {
+    slugSet.add(cat);
+  }
+
+  return Array.from(slugSet).map((category) => ({
+    params: { category },
+  }));
+}
+
+const { category } = Astro.params;
+const catalog = await getGamesCatalog();
+const categoryName = formatCategoryName(category || '');
+const filteredGames = catalog.games.filter((g) => g.categories.includes((category || '').toLowerCase()));
+---
+
+<BaseLayout
+  title={`${categoryName} Games — Play Free Online on Gamebix`}
+  description={`Play free ${categoryName.toLowerCase()} browser games instantly on Gamebix. No download required, ready for desktop, tablet, and mobile.`}
+  canonicalPath={`/category/${category}`}
+  activeNav="games"
+>
+  <section aria-labelledby="category-heading">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 id="category-heading" class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+          {categoryName} <span class="text-[#d4f72a]">Games</span>
+        </h1>
+        {catalog.status === 'ok' && (
+          <p class="text-sm text-white/75 mt-1">
+            {filteredGames.length} {filteredGames.length === 1 ? 'game' : 'games'} available
+          </p>
+        )}
+      </div>
+
+      <a
+        href="/categories"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
+      >
+        <span aria-hidden="true">←</span>
+        <span>All Categories</span>
+      </a>
+    </div>
+
+    {catalog.status !== 'ok' ? (
+      <EmptyCatalogState status={catalog.status} message={catalog.message} />
+    ) : filteredGames.length === 0 ? (
+      <div class="rounded-2xl bg-[#240a47] border border-white/15 p-8 text-center">
+        <p class="text-white/85 font-semibold mb-2">No {categoryName.toLowerCase()} games found in the catalog.</p>
+        <p class="text-sm text-white/65 mb-5">Try another category or browse all available games.</p>
+        <a
+          href="/search"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors"
+        >
+          Browse All Games
+        </a>
+      </div>
+    ) : (
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {filteredGames.map((game) => (
+          <GameCard game={game} />
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

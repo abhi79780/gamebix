@@ -1,0 +1,41 @@
+---
+import { formatPlayCount, type GameItem } from '../lib/playgama';
+
+interface Props {
+  game: GameItem;
+}
+
+const { game } = Astro.props;
+---
+
+<a
+  href={`/games/${game.slug}`}
+  class="group block focus-visible:outline-none"
+>
+  <article class="flex flex-col">
+    <div class="relative overflow-hidden rounded-2xl aspect-[4/3] bg-[#2a0e54] border border-white/15 game-card-hover">
+      {game.thumbnail ? (
+        <img
+          src={game.thumbnail}
+          alt={game.title}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center bg-[#2a0e54] text-white/50 text-xs px-3 text-center">
+          {game.title}
+        </div>
+      )}
+    </div>
+    <h3 class="mt-2 font-bold text-white group-hover:text-[#d4f72a] transition-colors truncate text-sm">
+      {game.title}
+    </h3>
+    {typeof game.playCount === 'number' && game.playCount > 0 && (
+      <p class="text-xs text-white/75 flex items-center gap-1 mt-0.5">
+        <span aria-hidden="true">🔥</span>
+        <span>{formatPlayCount(game.playCount)}</span>
+      </p>
+    )}
+  </article>
+</a>

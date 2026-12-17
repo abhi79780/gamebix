@@ -1,0 +1,94 @@
+---
+---
+
+<div
+  id="pwa-install-modal"
+  class="hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pwa-modal-title"
+>
+  <div id="pwa-modal-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
+  <div class="relative w-full max-w-md rounded-3xl bg-[#240a47] border border-white/20 p-6 shadow-2xl">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-3">
+        <img src="/logo-icon.png" alt="Gamebix" class="w-9 h-9 rounded-full" />
+        <h2 id="pwa-modal-title" class="text-lg font-extrabold text-white">Install Gamebix App</h2>
+      </div>
+      <button
+        type="button"
+        id="pwa-modal-close"
+        aria-label="Close install instructions"
+        class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <p id="pwa-modal-desc" class="text-sm text-white/80 leading-relaxed mb-4">
+      Add Gamebix to your home screen or desktop for instant, app-like access:
+    </p>
+
+    <ul class="space-y-2.5 text-xs sm:text-sm text-white/85 bg-[#16052e] border border-white/10 rounded-2xl p-4 mb-5">
+      <li><strong class="text-[#d4f72a]">Chrome / Edge (Desktop):</strong> Click the install icon in the address bar or open browser menu → <em>Install Gamebix</em>.</li>
+      <li><strong class="text-[#d4f72a]">Android (Chrome):</strong> Tap the <strong>⋮</strong> menu → <em>Add to Home screen</em> / <em>Install app</em>.</li>
+      <li><strong class="text-[#d4f72a]">iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> button → <em>Add to Home Screen</em>.</li>
+    </ul>
+
+    <button
+      type="button"
+      id="pwa-modal-ok"
+      class="w-full py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] font-extrabold text-sm transition-colors cursor-pointer"
+    >
+      Got it
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const downloadBtn = document.getElementById('header-download-btn');
+    const modal = document.getElementById('pwa-install-modal');
+    const closeBtn = document.getElementById('pwa-modal-close');
+    const okBtn = document.getElementById('pwa-modal-ok');
+    const backdrop = document.getElementById('pwa-modal-backdrop');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    const openModal = () => {
+      if (modal) modal.classList.remove('hidden');
+    };
+    const closeModal = () => {
+      if (modal) modal.classList.add('hidden');
+    };
+
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          try {
+            await deferredPrompt.userChoice;
+          } catch {}
+          deferredPrompt = null;
+        } else {
+          openModal();
+        }
+      });
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (okBtn) okBtn.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+  })();
+</script>

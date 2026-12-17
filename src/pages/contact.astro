@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getContactEmail } from '../lib/playgama';
+
+const contactEmail = getContactEmail();
+---
+
+<BaseLayout
+  title="Contact — Gamebix"
+  description="Contact Gamebix for support, game inquiries, or privacy requests."
+  canonicalPath="/contact"
+  activeNav="none"
+>
+  <section class="max-w-2xl space-y-6">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+        Contact <span class="text-[#b54cff]">Gamebix</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/75 mt-2 leading-relaxed">
+        Have a question, feedback, or privacy inquiry? Reach out to us directly by email.
+      </p>
+    </div>
+
+    <div class="rounded-2xl bg-[#171021] border border-white/10 p-6 sm:p-8">
+      {contactEmail ? (
+        <div class="space-y-4">
+          <p class="text-sm text-white/80">
+            Click below to open your email client and send us a message:
+          </p>
+          <a
+            href={`mailto:${contactEmail}`}
+            class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#a800ff] hover:bg-[#b54cff] text-white font-bold text-sm transition-colors"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <span>Email {contactEmail}</span>
+          </a>
+        </div>
+      ) : (
+        <div class="space-y-3">
+          <h2 class="text-base font-bold text-white">Contact Email Not Configured</h2>
+          <p class="text-sm text-white/75 leading-relaxed">
+            Set the <code class="px-1.5 py-0.5 rounded bg-[#0d0814] text-[#b54cff]">CONTACT_EMAIL</code> environment variable to enable the direct <code class="px-1.5 py-0.5 rounded bg-[#0d0814] text-white/90">mailto:</code> link on this page.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
