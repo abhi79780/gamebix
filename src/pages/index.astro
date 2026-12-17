@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GameCard from '../components/GameCard.astro';
 import EmptyCatalogState from '../components/EmptyCatalogState.astro';
 import CategoryTileIcon from '../components/CategoryTileIcon.astro';
+import AdBanner from '../components/ads/AdBanner.astro';
 import { getGamesCatalog } from '../lib/playgama';
 import { HOME_CATEGORY_TILES } from '../lib/categories';
 
@@ -51,7 +52,7 @@ const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice
     </h1>
 
     <p class="mt-3 text-sm sm:text-base font-semibold text-white/90">
-      Discover <span class="text-[#d4f72a] font-extrabold">{totalGames} games</span> and play instantly in your browser.
+      Discover <span class="text-[#d4f72a] font-extrabold">{totalGames.toLocaleString()} games</span> and play instantly in your browser.
     </p>
   </section>
 
@@ -159,6 +160,9 @@ const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice
     </div>
   </section>
 
+  <!-- Optional Banner Between Sections -->
+  <AdBanner placement="home" />
+
   <!-- NEW GAMES -->
   <section class="mb-10" aria-labelledby="new-heading">
     <div class="flex items-center justify-between gap-4 mb-4">
@@ -220,4 +224,7 @@ const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice
       </div>
     )}
   </section>
+
+  <!-- Bottom Homepage Banner -->
+  <AdBanner placement="home" />
 </BaseLayout>

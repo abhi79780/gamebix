@@ -1,0 +1,34 @@
+---
+import type { AdsRuntimeConfig } from '../../lib/ads-config';
+
+interface Props {
+  placement: keyof AdsRuntimeConfig['slots'];
+  format?: 'auto' | 'horizontal' | 'vertical' | 'rectangle';
+  class?: string;
+}
+
+const { placement, format = 'auto', class: className = '' } = Astro.props;
+
+const minHeightClass =
+  format === 'vertical'
+    ? 'min-h-[250px] lg:min-h-[500px]'
+    : format === 'rectangle'
+      ? 'min-h-[250px]'
+      : 'min-h-[90px] sm:min-h-[100px]';
+---
+
+<div
+  class:list={[
+    'gamebix-ad-slot hidden w-full rounded-2xl bg-[#200840]/75 border border-white/10 p-2.5 flex-col items-center justify-center overflow-hidden',
+    minHeightClass,
+    className,
+  ]}
+  data-ad-placement={placement}
+  data-ad-format={format}
+  aria-label="Advertisement"
+>
+  <span class="text-[10px] uppercase tracking-widest text-white/45 font-semibold mb-1.5 select-none">
+    Advertisement
+  </span>
+  <div class="gamebix-ad-mount w-full flex items-center justify-center"></div>
+</div>

@@ -4,6 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import PwaInstallModal from '../components/PwaInstallModal.astro';
+import AdProvider from '../components/ads/AdProvider.astro';
+import AdInterstitial from '../components/ads/AdInterstitial.astro';
 
 interface Props {
   title: string;
@@ -80,5 +82,112 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteU
     <Footer />
     <PwaInstallModal />
     <CookieConsent />
+    <AdProvider />
+    <AdInterstitial />
+
+    <script is:inline>
+      (() => {
+        const FAV_KEY = 'gamebix_fav_ids';
+
+        const readIds = () => {
+          try {
+            const raw = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+            if (!Array.isArray(raw)) return [];
+            return Array.from(
+              new Set(raw.filter((x) => typeof x === 'string' && x.trim().length > 0))
+            );
+          } catch {
+            return [];
+          }
+        };
+
+        const writeIds = (ids) => {
+          const unique = Array.from(
+            new Set(ids.filter((x) => typeof x === 'string' && x.trim().length > 0))
+          );
+          try {
+            localStorage.setItem(FAV_KEY, JSON.stringify(unique));
+          } catch {}
+          return unique;
+        };
+
+        const syncHeartButton = (btn, isFav) => {
+          btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+          const svg = btn.querySelector('.fav-heart-svg');
+          if (!svg) return;
+          if (isFav) {
+            svg.setAttribute('fill', '#e838ff');
+            svg.setAttribute('stroke', '#f472b6');
+          } else {
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', '#ffffff');
+          }
+        };
+
+        const syncAllUI = () => {
+          const ids = readIds();
+          const idSet = new Set(ids);
+
+          const badge = document.getElementById('header-fav-count');
+          if (badge) {
+            badge.textContent = String(ids.length);
+            badge.classList.toggle('hidden', ids.length === 0);
+          }
+
+          document.querySelectorAll('.fav-heart-btn').forEach((btn) => {
+            const gid = btn.getAttribute('data-game-id');
+            if (gid) {
+              syncHeartButton(btn, idSet.has(gid));
+            }
+          });
+        };
+
+        window.gamebixFavs = {
+          getIds: readIds,
+          has: (id) => readIds().includes(String(id)),
+          toggle: (id) => {
+            const strId = String(id || '').trim();
+            if (!strId) return false;
+            const current = readIds();
+            const exists = current.includes(strId);
+            const next = exists
+              ? current.filter((x) => x !== strId)
+              : [strId, ...current];
+            writeIds(next);
+            syncAllUI();
+            window.dispatchEvent(
+              new CustomEvent('gamebix:favourites-changed', {
+                detail: { ids: next, toggledId: strId, added: !exists },
+              })
+            );
+            return !exists;
+          },
+          clear: () => {
+            writeIds([]);
+            syncAllUI();
+            window.dispatchEvent(
+              new CustomEvent('gamebix:favourites-changed', {
+                detail: { ids: [], toggledId: null, added: false },
+              })
+            );
+          },
+          sync: syncAllUI,
+        };
+
+        document.addEventListener('click', (e) => {
+          const target = e.target instanceof Element ? e.target.closest('.fav-heart-btn') : null;
+          if (!target) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const gid = target.getAttribute('data-game-id');
+          if (!gid) return;
+          window.gamebixFavs.toggle(gid);
+          target.classList.add('scale-125');
+          setTimeout(() => target.classList.remove('scale-125'), 200);
+        });
+
+        syncAllUI();
+      })();
+    </script>
   </body>
 </html>

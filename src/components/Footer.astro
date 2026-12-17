@@ -1,14 +1,14 @@
 ---
-import { SOCIAL_LINKS, SITE_CONFIG } from '../lib/site-config';
+import { SITE_CONFIG } from '../lib/site-config';
 
 const currentYear = new Date().getFullYear();
 ---
 
 <footer class="mt-16 bg-[#130426]/90 border-t border-white/10">
   <div class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 pb-8">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8 pb-10 border-b border-white/10">
       <!-- Brand column -->
-      <div class="lg:col-span-1 space-y-3">
+      <div class="space-y-3">
         <a href="/" class="inline-flex items-center gap-2.5">
           <img
             src="/logo-icon.png"
@@ -26,7 +26,7 @@ const currentYear = new Date().getFullYear();
             class="h-5 w-auto object-contain mix-blend-screen"
           />
         </a>
-        <p class="text-xs text-white/70 leading-relaxed">
+        <p class="text-xs text-white/70 leading-relaxed max-w-xs">
           {SITE_CONFIG.description}
         </p>
       </div>
@@ -60,50 +60,6 @@ const currentYear = new Date().getFullYear();
           <li><a href="/contact" class="hover:text-[#d4f72a] transition-colors">Contact</a></li>
           <li><a href="/support" class="hover:text-[#d4f72a] transition-colors">Support</a></li>
         </ul>
-      </div>
-
-      <!-- Follow Us -->
-      <div>
-        <h3 class="text-sm font-bold text-white mb-3">Follow Us</h3>
-        <div class="flex items-center gap-2.5">
-          {SOCIAL_LINKS.map((social) => {
-            const href = social.url || `/coming-soon?section=${social.id}`;
-            const isExternal = Boolean(social.url);
-            return (
-              <a
-                href={href}
-                target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noopener noreferrer' : undefined}
-                aria-label={social.label}
-                title={social.label}
-                class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors"
-              >
-                {social.id === 'youtube' && (
-                  <svg class="w-4 h-4 text-[#ff3b30]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
-                  </svg>
-                )}
-                {social.id === 'discord' && (
-                  <svg class="w-4 h-4 text-[#818cf8]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.2a18.2 18.2 0 0 0-5.6 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9-.2 13.5.2 18a20 20 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-.9l.5-.4a14.2 14.2 0 0 0 12 0l.5.4a12.8 12.8 0 0 1-2 .9L17.8 21a20 20 0 0 0 6-3c.5-5.2-.8-9.6-3.5-13.6ZM8.5 15c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm7 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z" />
-                  </svg>
-                )}
-                {social.id === 'x' && (
-                  <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.2 2.25h3.5l-7.6 8.7 9 11.8h-7l-5.5-7.2-6.3 7.2H.8l8.1-9.3L.3 2.25h7.2l5 6.6 5.7-6.6Zm-1.2 18.4h1.9L7.1 4.2H5L17 20.65Z" />
-                  </svg>
-                )}
-                {social.id === 'instagram' && (
-                  <svg class="w-4 h-4 text-[#f472b6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                  </svg>
-                )}
-              </a>
-            );
-          })}
-        </div>
       </div>
     </div>
 

@@ -1,0 +1,14 @@
+---
+import AdSlot from './AdSlot.astro';
+
+interface Props {
+  placement: 'home' | 'gameTop' | 'gameBottom';
+  class?: string;
+}
+
+const { placement, class: className = '' } = Astro.props;
+---
+
+<aside class:list={['w-full max-w-[970px] mx-auto my-6', className]} aria-label="Advertisement banner">
+  <AdSlot placement={placement} format="horizontal" />
+</aside>

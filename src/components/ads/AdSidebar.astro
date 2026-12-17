@@ -1,0 +1,17 @@
+---
+import AdSlot from './AdSlot.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<aside
+  id="game-sidebar-ad-wrapper"
+  class:list={['hidden w-full lg:w-[300px] shrink-0', className]}
+  aria-label="Sidebar advertisement"
+>
+  <AdSlot placement="gameSidebar" format="vertical" />
+</aside>

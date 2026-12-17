@@ -3,76 +3,75 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Favourites & Recently Played — Gamebix"
-  description="View your favourite and recently played browser games saved locally in your browser on Gamebix."
+  title="My Favourite Games — Gamebix"
+  description="Your saved favourite games on Gamebix, all in one place."
   canonicalPath="/favourites"
   activeNav="games"
 >
-  <div class="space-y-10">
-    <!-- Favourites -->
-    <section aria-labelledby="favourites-heading">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div>
-          <h1 id="favourites-heading" class="text-2xl sm:text-3xl font-extrabold text-white">
-            Your <span class="text-[#b54cff]">Favourites</span>
-          </h1>
-          <p class="text-sm text-white/65 mt-1">Saved locally in your browser.</p>
-        </div>
-        <button
-          type="button"
-          id="clear-favourites-btn"
-          class="hidden px-4 py-2 rounded-full bg-[#171021] border border-white/15 hover:border-[#b54cff] text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer"
-        >
-          Clear Favourites
-        </button>
+  <section class="space-y-6" aria-labelledby="favourites-heading">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 id="favourites-heading" class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+          MY FAVOURITE <span class="text-[#d4f72a]">GAMES</span>
+        </h1>
+        <p class="text-sm text-white/75 mt-1">Your saved games, all in one place.</p>
       </div>
 
-      <div id="favourites-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5"></div>
+      <button
+        type="button"
+        id="clear-favourites-btn"
+        class="hidden px-4 py-2 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer"
+      >
+        Clear Favourites
+      </button>
+    </div>
 
-      <div id="favourites-empty" class="rounded-2xl bg-[#171021] border border-white/10 p-8 text-center">
-        <p class="text-white/85 font-semibold mb-2">No favourite games yet</p>
-        <p class="text-sm text-white/60 mb-5">Open any game and click the Favourite button to save it here.</p>
-        <a
-          href="/"
-          class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#a800ff] hover:bg-[#b54cff] text-white text-sm font-bold transition-colors"
-        >
-          Explore Games
-        </a>
+    <!-- Loading state -->
+    <div id="favourites-loading" class="rounded-2xl bg-[#240a47] border border-white/15 p-8 text-center">
+      <div class="w-8 h-8 border-2 border-[#d4f72a] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm text-white/80 font-semibold">Loading your favourites...</p>
+    </div>
+
+    <!-- Grid -->
+    <div
+      id="favourites-grid"
+      class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"
+    ></div>
+
+    <!-- Empty state -->
+    <div
+      id="favourites-empty"
+      class="hidden rounded-3xl bg-[#240a47] border border-white/15 p-10 sm:p-14 text-center max-w-xl mx-auto"
+    >
+      <div class="w-20 h-20 rounded-full bg-[#a800ff]/20 border border-[#b54cff]/40 flex items-center justify-center mx-auto mb-5 text-[#f472b6]">
+        <svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
       </div>
-    </section>
-
-    <!-- Recently Played -->
-    <section aria-labelledby="recent-heading">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div>
-          <h2 id="recent-heading" class="text-xl sm:text-2xl font-extrabold text-white">
-            Recently <span class="text-[#b54cff]">Played</span>
-          </h2>
-          <p class="text-sm text-white/65 mt-1">Your recent game sessions on this device.</p>
-        </div>
-        <button
-          type="button"
-          id="clear-recent-btn"
-          class="hidden px-4 py-2 rounded-full bg-[#171021] border border-white/15 hover:border-[#b54cff] text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer"
-        >
-          Clear History
-        </button>
-      </div>
-
-      <div id="recent-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5"></div>
-
-      <div id="recent-empty" class="rounded-2xl bg-[#171021] border border-white/10 p-8 text-center">
-        <p class="text-white/85 font-semibold mb-2">No recently played games</p>
-        <p class="text-sm text-white/60">Games you open will appear here automatically.</p>
-      </div>
-    </section>
-  </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-2">No favourites yet!</h2>
+      <p class="text-sm sm:text-base text-white/75 mb-6">
+        Find games you love and save them here.
+      </p>
+      <a
+        href="/"
+        class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors"
+      >
+        Explore Games
+      </a>
+    </div>
+  </section>
 </BaseLayout>
 
 <script is:inline>
   (() => {
-    const FAV_KEY = 'gamebix_favourites';
-    const RECENT_KEY = 'gamebix_recent';
+    const loadingEl = document.getElementById('favourites-loading');
+    const grid = document.getElementById('favourites-grid');
+    const emptyEl = document.getElementById('favourites-empty');
+    const clearBtn = document.getElementById('clear-favourites-btn');
+
+    if (!grid || !emptyEl) return;
+
+    let allGamesMap = new Map();
 
     const escapeHtml = (str) =>
       String(str || '')
@@ -81,79 +80,83 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
-    const readList = (key) => {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    };
+    const render = () => {
+      const ids = window.gamebixFavs ? window.gamebixFavs.getIds() : [];
+      const savedGames = ids.map((id) => allGamesMap.get(id)).filter(Boolean);
 
-    const renderSection = (key, gridId, emptyId, clearBtnId) => {
-      const grid = document.getElementById(gridId);
-      const empty = document.getElementById(emptyId);
-      const clearBtn = document.getElementById(clearBtnId);
-      if (!grid || !empty) return;
+      if (loadingEl) loadingEl.classList.add('hidden');
 
-      const items = readList(key).filter((x) => x && x.slug && x.title);
-      if (items.length === 0) {
+      if (savedGames.length === 0) {
         grid.innerHTML = '';
-        empty.classList.remove('hidden');
+        grid.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
         if (clearBtn) clearBtn.classList.add('hidden');
         return;
       }
 
-      empty.classList.add('hidden');
+      emptyEl.classList.add('hidden');
+      grid.classList.remove('hidden');
       if (clearBtn) clearBtn.classList.remove('hidden');
 
-      grid.innerHTML = items
+      grid.innerHTML = savedGames
         .map(
           (g) => `
-          <a href="/games/${encodeURIComponent(g.slug)}" class="group block focus-visible:outline-none">
-            <article class="flex flex-col">
-              <div class="relative overflow-hidden bg-[#171021] border border-white/10 game-card-hover rounded-xl aspect-[16/10]">
+          <article class="group relative flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl aspect-[4/3] bg-[#2a0e54] border border-white/15 game-card-hover">
+              <a href="/games/${encodeURIComponent(g.slug)}" class="block w-full h-full focus-visible:outline-none">
                 ${
                   g.thumbnail
                     ? `<img src="${escapeHtml(g.thumbnail)}" alt="${escapeHtml(g.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />`
-                    : `<div class="w-full h-full flex items-center justify-center bg-[#171021] text-white/40 text-xs px-3 text-center">${escapeHtml(g.title)}</div>`
+                    : `<div class="w-full h-full flex items-center justify-center bg-[#2a0e54] text-white/50 text-xs px-3 text-center">${escapeHtml(g.title)}</div>`
                 }
-              </div>
-              <h3 class="mt-2 font-semibold text-white/95 group-hover:text-[#b54cff] transition-colors truncate text-xs sm:text-[13px]">
-                ${escapeHtml(g.title)}
-              </h3>
-            </article>
-          </a>
+              </a>
+              <button
+                type="button"
+                class="fav-heart-btn absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-xs border border-white/15 flex items-center justify-center transition-transform duration-200 cursor-pointer"
+                data-game-id="${escapeHtml(g.id)}"
+                aria-label="Remove ${escapeHtml(g.title)} from favourites"
+                aria-pressed="true"
+              >
+                <svg class="fav-heart-svg w-4 h-4 text-white transition-transform duration-200" viewBox="0 0 24 24" fill="#e838ff" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+              </button>
+            </div>
+            <a href="/games/${encodeURIComponent(g.slug)}" class="mt-2 font-bold text-white group-hover:text-[#d4f72a] transition-colors truncate text-sm">
+              ${escapeHtml(g.title)}
+            </a>
+          </article>
         `
         )
         .join('');
+
+      if (window.gamebixFavs) {
+        window.gamebixFavs.sync();
+      }
     };
 
-    const refresh = () => {
-      renderSection(FAV_KEY, 'favourites-grid', 'favourites-empty', 'clear-favourites-btn');
-      renderSection(RECENT_KEY, 'recent-grid', 'recent-empty', 'clear-recent-btn');
-    };
-
-    const clearFavBtn = document.getElementById('clear-favourites-btn');
-    if (clearFavBtn) {
-      clearFavBtn.addEventListener('click', () => {
-        try {
-          localStorage.removeItem(FAV_KEY);
-        } catch {}
-        refresh();
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        if (window.gamebixFavs) {
+          window.gamebixFavs.clear();
+        }
       });
     }
 
-    const clearRecentBtn = document.getElementById('clear-recent-btn');
-    if (clearRecentBtn) {
-      clearRecentBtn.addEventListener('click', () => {
-        try {
-          localStorage.removeItem(RECENT_KEY);
-        } catch {}
-        refresh();
-      });
-    }
+    window.addEventListener('gamebix:favourites-changed', render);
 
-    refresh();
+    fetch('/api/games-index.json')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          data.forEach((g) => {
+            if (g && g.id) allGamesMap.set(String(g.id), g);
+          });
+        }
+        render();
+      })
+      .catch(() => {
+        render();
+      });
   })();
 </script>

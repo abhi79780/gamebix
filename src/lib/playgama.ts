@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 export interface PlaygamaControls {
   desktop?: string[];
   mobile?: string[];
@@ -16,16 +19,7 @@ export interface GameItem {
   playCount?: number;
   controlsText?: string;
   controls?: PlaygamaControls;
-}
-
-export function formatPlayCount(count: number): string {
-  if (count >= 1_000_000) {
-    return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, '')}M Plays`;
-  }
-  if (count >= 1_000) {
-    return `${(count / 1_000).toFixed(0)}K Plays`;
-  }
-  return `${count} Plays`;
+  allow?: string;
 }
 
 export type CatalogStatus = 'ok' | 'missing_clid' | 'api_error' | 'empty';
@@ -38,6 +32,18 @@ export interface CatalogResult {
 }
 
 const PLAYGAMA_EXPORT_ENDPOINT = 'https://playgama.com/api/v1/games/export-list';
+const DEFAULT_IFRAME_ALLOW =
+  'fullscreen; accelerometer; camera; clipboard-read; clipboard-write; screen-wake-lock; speaker-selection; web-share; geolocation; gyroscope; microphone; xr-spatial-tracking; autoplay; encrypted-media; picture-in-picture; payment; publickey-credentials-get; publickey-credentials-create; storage-access; attribution-reporting; browsing-topics';
+
+export function formatPlayCount(count: number): string {
+  if (count >= 1_000_000) {
+    return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, '')}M Plays`;
+  }
+  if (count >= 1_000) {
+    return `${(count / 1_000).toFixed(0)}K Plays`;
+  }
+  return `${count} Plays`;
+}
 
 function slugify(input: string): string {
   return input
@@ -72,6 +78,15 @@ export function getContactEmail(): string {
 }
 
 function pickThumbnail(raw: Record<string, any>): { thumbnail: string; icon: string } {
+  // Handle Playgama JSON export where images is an array: [big_preview, icon, ...]
+  if (Array.isArray(raw.images)) {
+    const valid = raw.images.filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0);
+    return {
+      thumbnail: valid[0] || '',
+      icon: valid[1] || valid[0] || '',
+    };
+  }
+
   const images = raw.images || raw.thumbnails || {};
   const cover =
     images.cover ||
@@ -88,9 +103,25 @@ function pickThumbnail(raw: Record<string, any>): { thumbnail: string; icon: str
   };
 }
 
+function extractAllowAttr(embedHtml: unknown): string {
+  if (typeof embedHtml !== 'string') return DEFAULT_IFRAME_ALLOW;
+  const match = embedHtml.match(/allow=['"]([^'"]+)['"]/i);
+  return match && match[1] ? match[1] : DEFAULT_IFRAME_ALLOW;
+}
+
 function normalizeGame(raw: Record<string, any>, clid: string): GameItem | null {
-  const title = typeof raw.title === 'string' ? raw.title.trim() : typeof raw.name === 'string' ? raw.name.trim() : '';
-  const rawUrl = typeof raw.gameURL === 'string' ? raw.gameURL.trim() : typeof raw.url === 'string' ? raw.url.trim() : '';
+  const title =
+    typeof raw.title === 'string'
+      ? raw.title.trim()
+      : typeof raw.name === 'string'
+        ? raw.name.trim()
+        : '';
+  const rawUrl =
+    typeof raw.gameURL === 'string'
+      ? raw.gameURL.trim()
+      : typeof raw.url === 'string'
+        ? raw.url.trim()
+        : '';
   if (!title || !rawUrl) return null;
 
   let gameURL = rawUrl;
@@ -101,14 +132,20 @@ function normalizeGame(raw: Record<string, any>, clid: string): GameItem | null 
     }
     gameURL = parsed.toString();
   } catch {
-    // Keep original URL if not parseable as absolute URL
+    // Keep original URL if not parseable
   }
 
   const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : slugify(title);
-  const slug = typeof raw.slug === 'string' && raw.slug.trim() ? slugify(raw.slug) : slugify(id);
+  const slug =
+    typeof raw.slug === 'string' && raw.slug.trim() ? slugify(raw.slug) : slugify(id || title);
   const { thumbnail, icon } = pickThumbnail(raw);
 
-  const rawCategories = Array.isArray(raw.categories) ? raw.categories : [];
+  // Support both `genres` (downloaded JSON) and `categories` (API)
+  const rawCategories = Array.isArray(raw.genres)
+    ? raw.genres
+    : Array.isArray(raw.categories)
+      ? raw.categories
+      : [];
   const categories = rawCategories
     .filter((c: unknown): c is string => typeof c === 'string' && c.trim().length > 0)
     .map((c: string) => c.trim().toLowerCase());
@@ -144,6 +181,17 @@ function normalizeGame(raw: Record<string, any>, clid: string): GameItem | null 
           : undefined;
   const playCount = typeof rawPlayCount === 'number' && rawPlayCount > 0 ? rawPlayCount : undefined;
 
+  let orientation: string | undefined;
+  if (typeof raw.orientation === 'string') {
+    orientation = raw.orientation;
+  } else if (raw.screenOrientation && typeof raw.screenOrientation === 'object') {
+    if (raw.screenOrientation.horizontal && !raw.screenOrientation.vertical) {
+      orientation = 'landscape';
+    } else if (raw.screenOrientation.vertical && !raw.screenOrientation.horizontal) {
+      orientation = 'portrait';
+    }
+  }
+
   return {
     id,
     slug,
@@ -153,10 +201,67 @@ function normalizeGame(raw: Record<string, any>, clid: string): GameItem | null 
     thumbnail,
     icon,
     categories,
-    orientation: typeof raw.orientation === 'string' ? raw.orientation : undefined,
+    orientation,
     playCount,
     controlsText,
     controls,
+    allow: extractAllowAttr(raw.embed),
+  };
+}
+
+function extractRawGamesArray(data: any): any[] {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.segments)) {
+    const hits: any[] = [];
+    for (const seg of data.segments) {
+      if (Array.isArray(seg?.hits)) {
+        hits.push(...seg.hits);
+      }
+    }
+    if (hits.length > 0) return hits;
+  }
+  if (Array.isArray(data?.games)) return data.games;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.items)) return data.items;
+  return [];
+}
+
+function buildCatalogResult(rawList: any[], clid: string): CatalogResult {
+  const allGames: GameItem[] = [];
+  const seenSlugs = new Set<string>();
+  const categoryCounts = new Map<string, number>();
+
+  for (const raw of rawList) {
+    if (!raw || typeof raw !== 'object') continue;
+    const normalized = normalizeGame(raw, clid);
+    if (!normalized) continue;
+    if (seenSlugs.has(normalized.slug)) continue;
+    seenSlugs.add(normalized.slug);
+    allGames.push(normalized);
+
+    for (const cat of normalized.categories) {
+      categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+    }
+  }
+
+  if (allGames.length === 0) {
+    return {
+      games: [],
+      categories: [],
+      status: 'empty',
+      message: 'No valid playable games were found in the Playgama catalog.',
+    };
+  }
+
+  // Sort categories by frequency descending so top genres appear first
+  const categories = Array.from(categoryCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([cat]) => cat);
+
+  return {
+    games: allGames,
+    categories,
+    status: 'ok',
   };
 }
 
@@ -167,26 +272,45 @@ export async function getGamesCatalog(): Promise<CatalogResult> {
     return cachedCatalogPromise;
   }
 
-  cachedCatalogPromise = fetchCatalogInternal();
+  cachedCatalogPromise = loadCatalogInternal();
   return cachedCatalogPromise;
 }
 
-async function fetchCatalogInternal(): Promise<CatalogResult> {
+async function loadCatalogInternal(): Promise<CatalogResult> {
   const clid = getClid();
 
+  // 1. Prefer local downloaded catalog at public/data/playgama-games.json
+  const localJsonPath = path.join(process.cwd(), 'public', 'data', 'playgama-games.json');
+  if (fs.existsSync(localJsonPath)) {
+    try {
+      const content = fs.readFileSync(localJsonPath, 'utf-8');
+      const parsed = JSON.parse(content);
+      const rawList = extractRawGamesArray(parsed);
+      return buildCatalogResult(rawList, clid);
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : 'Invalid JSON';
+      return {
+        games: [],
+        categories: [],
+        status: 'api_error',
+        message: `Failed to parse public/data/playgama-games.json: ${detail}`,
+      };
+    }
+  }
+
+  // 2. Fallback to Playgama Export API if PLAYGAMA_CLID is configured
   if (!clid) {
     return {
       games: [],
       categories: [],
       status: 'missing_clid',
       message:
-        'Playgama Partner ID (PLAYGAMA_CLID) is not configured. Set PLAYGAMA_CLID in your environment variables to load real games from Playgama.',
+        'Playgama Partner ID (PLAYGAMA_CLID) is not configured and public/data/playgama-games.json was not found.',
     };
   }
 
   try {
-    const allGames: GameItem[] = [];
-    const seenSlugs = new Set<string>();
+    const allRaw: any[] = [];
     const pageSize = 100;
     const maxPages = 5;
 
@@ -197,13 +321,11 @@ async function fetchCatalogInternal(): Promise<CatalogResult> {
       url.searchParams.set('clid', clid);
 
       const response = await fetch(url.toString(), {
-        headers: {
-          Accept: 'application/json',
-        },
+        headers: { Accept: 'application/json' },
       });
 
       if (!response.ok) {
-        if (allGames.length > 0) break;
+        if (allRaw.length > 0) break;
         return {
           games: [],
           categories: [],
@@ -213,49 +335,13 @@ async function fetchCatalogInternal(): Promise<CatalogResult> {
       }
 
       const data = await response.json();
-      const rawList: any[] = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.games)
-          ? data.games
-          : Array.isArray(data?.data)
-            ? data.data
-            : [];
-
+      const rawList = extractRawGamesArray(data);
       if (rawList.length === 0) break;
-
-      for (const raw of rawList) {
-        if (!raw || typeof raw !== 'object') continue;
-        const normalized = normalizeGame(raw, clid);
-        if (!normalized) continue;
-        if (seenSlugs.has(normalized.slug)) continue;
-        seenSlugs.add(normalized.slug);
-        allGames.push(normalized);
-      }
-
+      allRaw.push(...rawList);
       if (rawList.length < pageSize) break;
     }
 
-    const categorySet = new Set<string>();
-    for (const game of allGames) {
-      for (const cat of game.categories) {
-        categorySet.add(cat);
-      }
-    }
-
-    if (allGames.length === 0) {
-      return {
-        games: [],
-        categories: [],
-        status: 'empty',
-        message: 'Playgama API returned 0 games for this CLID.',
-      };
-    }
-
-    return {
-      games: allGames,
-      categories: Array.from(categorySet).sort(),
-      status: 'ok',
-    };
+    return buildCatalogResult(allRaw, clid);
   } catch (err) {
     const detail = err instanceof Error ? err.message : 'Unknown network error';
     return {

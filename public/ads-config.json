@@ -1,0 +1,13 @@
+{
+  "enabled": false,
+  "provider": "adsense",
+  "adsenseClient": "",
+  "interstitialCooldownMs": 300000,
+  "slots": {
+    "home": "",
+    "gameTop": "",
+    "gameBottom": "",
+    "gameSidebar": "",
+    "interstitial": ""
+  }
+}

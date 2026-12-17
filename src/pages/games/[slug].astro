@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GameCard from '../../components/GameCard.astro';
+import AdBanner from '../../components/ads/AdBanner.astro';
+import AdSidebar from '../../components/ads/AdSidebar.astro';
 import { getGamesCatalog, type GameItem } from '../../lib/playgama';
 import { formatCategoryName } from '../../lib/categories';
 
@@ -20,21 +22,22 @@ const { game } = Astro.props;
 const catalog = await getGamesCatalog();
 
 const primaryCategory = game.categories[0] || '';
-const similarGames = catalog.games
-  .filter(
-    (other) =>
-      other.slug !== game.slug &&
-      other.categories.some((cat) => game.categories.includes(cat))
-  )
-  .slice(0, 8);
+const primarySet = new Set(game.categories);
+const similarGames: GameItem[] = [];
+for (const other of catalog.games) {
+  if (other.slug === game.slug) continue;
+  if (other.categories.some((c) => primarySet.has(c))) {
+    similarGames.push(other);
+    if (similarGames.length >= 6) break;
+  }
+}
 
-const fallbackPool = catalog.games.filter((g) => g.slug !== game.slug);
 const currentIndex = catalog.games.findIndex((g) => g.slug === game.slug);
 const playNextGame =
   similarGames[0] ||
   (currentIndex >= 0 && catalog.games.length > 1
     ? catalog.games[(currentIndex + 1) % catalog.games.length]
-    : fallbackPool[0]);
+    : undefined);
 
 const hasControls =
   Boolean(game.controlsText) ||
@@ -44,21 +47,21 @@ const hasControls =
 
 <BaseLayout
   title={`${game.title} — Play Free Online on Gamebix`}
-  description={game.description || `Play ${game.title} free in your browser on Gamebix. No download required.`}
+  description={(game.description || `Play ${game.title} free in your browser on Gamebix. No download required.`).slice(0, 160)}
   canonicalPath={`/games/${game.slug}`}
   ogImage={game.thumbnail || '/logo-icon.png'}
   activeNav="games"
 >
   <article class="space-y-8">
-    <!-- Breadcrumb & Header -->
+    <!-- Breadcrumb & Play Next -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2 text-xs sm:text-sm text-white/60">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-white/70">
         <a href="/" class="hover:text-white transition-colors">Home</a>
         {primaryCategory && (
           <>
             <span aria-hidden="true">/</span>
             <a
-              href={primaryCategory === '2_player' ? '/2-player-games' : `/category/${primaryCategory}`}
+              href={`/category/${primaryCategory}`}
               class="hover:text-white transition-colors"
             >
               {formatCategoryName(primaryCategory)}
@@ -66,13 +69,13 @@ const hasControls =
           </>
         )}
         <span aria-hidden="true">/</span>
-        <span class="text-white/90 font-semibold truncate max-w-[200px] sm:max-w-none">{game.title}</span>
+        <span class="text-white font-semibold truncate max-w-[200px] sm:max-w-none">{game.title}</span>
       </div>
 
       {playNextGame && (
         <a
           href={`/games/${playNextGame.slug}`}
-          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#171021] border border-[#b54cff]/40 hover:border-[#b54cff] text-xs sm:text-sm font-bold text-white transition-colors"
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
         >
           <span>Play Next: {playNextGame.title}</span>
           <span aria-hidden="true">→</span>
@@ -80,37 +83,44 @@ const hasControls =
       )}
     </div>
 
-    <!-- Responsive Player -->
+    <!-- Top Banner Advertisement -->
+    <AdBanner placement="gameTop" class="my-2" />
+
+    <!-- Responsive Player + Right Sidebar (below player on mobile) -->
     <section aria-label={`${game.title} game player`}>
-      <div
-        id="game-player-container"
-        data-game-url={game.gameURL}
-        data-game-title={game.title}
-        data-game-slug={game.slug}
-        data-game-thumb={game.thumbnail}
-        class="relative w-full aspect-video min-h-[320px] sm:min-h-[480px] lg:min-h-[560px] rounded-2xl overflow-hidden bg-[#171021] border border-white/15 shadow-[0_0_32px_rgba(168,0,255,0.18)]"
-      >
+      <div class="flex flex-col lg:flex-row items-start gap-5">
+        <div class="flex-1 min-w-0 w-full">
+          <div
+            id="game-player-container"
+            data-game-id={game.id}
+            data-game-url={game.gameURL}
+            data-game-title={game.title}
+            data-game-slug={game.slug}
+            data-game-thumb={game.thumbnail}
+            data-game-allow={game.allow || ''}
+            class="relative w-full aspect-video min-h-[320px] sm:min-h-[480px] lg:min-h-[540px] rounded-3xl overflow-hidden bg-[#240a47] border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+          >
         <!-- Consent Gate (shown until user accepts cookies) -->
         <div
           id="player-consent-gate"
-          class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#171021]/95 z-10"
+          class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#1b0736]/95 z-20"
         >
           {game.thumbnail && (
             <img
               src={game.thumbnail}
               alt=""
-              class="w-28 h-20 object-cover rounded-xl mb-4 border border-white/15 opacity-90"
+              class="w-32 h-24 object-cover rounded-2xl mb-4 border border-white/20"
             />
           )}
-          <h2 class="text-lg sm:text-xl font-bold text-white mb-2">Ready to Play {game.title}?</h2>
-          <p class="text-xs sm:text-sm text-white/75 max-w-md mb-5 leading-relaxed">
-            This game is provided by Playgama. Loading the game frame may set third-party cookies and show in-game ads. Please accept cookies to launch the game.
+          <h2 class="text-lg sm:text-xl font-extrabold text-white mb-2">Ready to Play {game.title}?</h2>
+          <p class="text-xs sm:text-sm text-white/80 max-w-md mb-5 leading-relaxed">
+            This game is provided by Playgama. Loading the game frame may set third-party cookies and show in-game ads. Accept cookies to launch the game.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               id="player-accept-btn"
-              class="px-6 py-2.5 rounded-full bg-[#a800ff] hover:bg-[#b54cff] text-white text-sm font-bold transition-colors cursor-pointer"
+              class="px-6 py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors cursor-pointer"
             >
               Accept & Play
             </button>
@@ -123,19 +133,47 @@ const hasControls =
           </div>
         </div>
 
+        <!-- Loading indicator while iframe initializes -->
+        <div
+          id="player-loading-overlay"
+          class="hidden absolute inset-0 flex flex-col items-center justify-center bg-[#1b0736]/90 z-10 pointer-events-none"
+        >
+          <div class="w-10 h-10 border-3 border-[#d4f72a] border-t-transparent rounded-full animate-spin mb-3"></div>
+          <p class="text-sm font-bold text-white/90">Loading {game.title}...</p>
+        </div>
+
+        <!-- Error fallback if iframe fails -->
+        <div
+          id="player-error-overlay"
+          class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#1b0736]/95 z-10"
+        >
+          <p class="text-base font-bold text-white mb-2">Unable to load game frame</p>
+          <p class="text-sm text-white/75 mb-4 max-w-md">
+            Your browser or network may be blocking the Playgama embed. You can retry or open the game directly.
+          </p>
+          <a
+            href={game.gameURL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-5 py-2.5 rounded-full bg-[#d4f72a] text-[#140724] text-sm font-extrabold"
+          >
+            Open Game in New Tab
+          </a>
+        </div>
+
         <!-- Iframe mount target -->
         <div id="player-iframe-mount" class="w-full h-full"></div>
       </div>
 
-      <!-- Player Action Bar -->
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-[#171021] border border-white/10 rounded-2xl px-4 py-3">
+          <!-- Player Action Bar -->
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-[#240a47] border border-white/15 rounded-2xl px-4 py-3">
         <div class="flex items-center gap-3 min-w-0">
           <h1 class="text-lg sm:text-xl font-extrabold text-white truncate">{game.title}</h1>
           <div class="hidden sm:flex flex-wrap gap-1.5">
             {game.categories.slice(0, 3).map((cat) => (
               <a
-                href={cat === '2_player' ? '/2-player-games' : `/category/${cat}`}
-                class="px-2.5 py-0.5 rounded-full bg-[#0d0814] border border-white/10 hover:border-[#b54cff] text-[11px] font-semibold text-white/80 hover:text-white transition-colors"
+                href={`/category/${cat}`}
+                class="px-2.5 py-0.5 rounded-full bg-[#16052e] border border-white/15 hover:border-[#d4f72a] text-[11px] font-semibold text-white/85 hover:text-[#d4f72a] transition-colors"
               >
                 {formatCategoryName(cat)}
               </a>
@@ -148,9 +186,9 @@ const hasControls =
             type="button"
             id="favourite-toggle-btn"
             aria-pressed="false"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d0814] border border-white/15 hover:border-[#b54cff] text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#16052e] border border-white/20 hover:border-[#d4f72a] text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer"
           >
-            <svg id="favourite-heart-icon" class="w-4 h-4 text-white/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg id="favourite-heart-icon" class="w-4 h-4 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>
             <span id="favourite-btn-label">Favourite</span>
@@ -159,7 +197,7 @@ const hasControls =
           <button
             type="button"
             id="fullscreen-btn"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#a800ff] hover:bg-[#b54cff] text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-xs sm:text-sm font-extrabold text-[#140724] transition-colors cursor-pointer"
           >
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M8 3H5a2 2 0 0 0-2 2v3" />
@@ -171,29 +209,37 @@ const hasControls =
           </button>
         </div>
       </div>
+        </div>
+
+        <!-- Right Sidebar Advertisement (moves below player on mobile) -->
+        <AdSidebar />
+      </div>
     </section>
+
+    <!-- Bottom Banner Advertisement -->
+    <AdBanner placement="gameBottom" class="my-4" />
 
     <!-- Description & Controls (real data only) -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-[#171021] border border-white/10 rounded-2xl p-5 sm:p-6">
+      <div class:list={[hasControls ? 'lg:col-span-2' : 'lg:col-span-3', 'bg-[#240a47] border border-white/15 rounded-2xl p-5 sm:p-6']}>
         <h2 class="text-base sm:text-lg font-bold text-white mb-2">About {game.title}</h2>
-        <p class="text-sm text-white/80 leading-relaxed">
+        <p class="text-sm text-white/80 leading-relaxed whitespace-pre-line">
           {game.description || `Play ${game.title} directly in your browser on Gamebix.`}
         </p>
       </div>
 
       {hasControls && (
-        <div class="bg-[#171021] border border-white/10 rounded-2xl p-5 sm:p-6">
+        <div class="bg-[#240a47] border border-white/15 rounded-2xl p-5 sm:p-6">
           <h2 class="text-base sm:text-lg font-bold text-white mb-3">Controls</h2>
           {game.controlsText && (
             <p class="text-sm text-white/80 leading-relaxed mb-3">{game.controlsText}</p>
           )}
           {game.controls?.desktop && game.controls.desktop.length > 0 && (
             <div class="mb-3">
-              <div class="text-xs font-bold uppercase tracking-wider text-[#b54cff] mb-1.5">Desktop</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[#d4f72a] mb-1.5">Desktop</div>
               <ul class="flex flex-wrap gap-1.5">
                 {game.controls.desktop.map((item) => (
-                  <li class="px-2.5 py-1 rounded-lg bg-[#0d0814] border border-white/10 text-xs text-white/85">
+                  <li class="px-2.5 py-1 rounded-lg bg-[#16052e] border border-white/10 text-xs text-white/85">
                     {item}
                   </li>
                 ))}
@@ -202,10 +248,10 @@ const hasControls =
           )}
           {game.controls?.mobile && game.controls.mobile.length > 0 && (
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-[#b54cff] mb-1.5">Mobile</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[#d4f72a] mb-1.5">Mobile</div>
               <ul class="flex flex-wrap gap-1.5">
                 {game.controls.mobile.map((item) => (
-                  <li class="px-2.5 py-1 rounded-lg bg-[#0d0814] border border-white/10 text-xs text-white/85">
+                  <li class="px-2.5 py-1 rounded-lg bg-[#16052e] border border-white/10 text-xs text-white/85">
                     {item}
                   </li>
                 ))}
@@ -216,17 +262,17 @@ const hasControls =
       )}
     </section>
 
-    <!-- Similar Games & Play Next -->
+    <!-- Similar Games -->
     {similarGames.length > 0 && (
       <section aria-labelledby="similar-heading">
         <div class="flex items-center justify-between mb-4">
-          <h2 id="similar-heading" class="text-lg sm:text-xl font-extrabold text-white">
-            Similar <span class="text-[#b54cff]">Games</span>
+          <h2 id="similar-heading" class="font-display text-lg sm:text-xl font-bold uppercase text-white">
+            SIMILAR <span class="text-[#d4f72a]">GAMES</span>
           </h2>
           {playNextGame && (
             <a
               href={`/games/${playNextGame.slug}`}
-              class="text-xs sm:text-sm font-bold text-[#b54cff] hover:text-white transition-colors"
+              class="text-xs sm:text-sm font-bold text-[#d4f72a] hover:text-white transition-colors"
             >
               Play Next →
             </a>
@@ -246,6 +292,8 @@ const hasControls =
   (() => {
     const container = document.getElementById('game-player-container');
     const gate = document.getElementById('player-consent-gate');
+    const loadingOverlay = document.getElementById('player-loading-overlay');
+    const errorOverlay = document.getElementById('player-error-overlay');
     const acceptBtn = document.getElementById('player-accept-btn');
     const mount = document.getElementById('player-iframe-mount');
     const fullscreenBtn = document.getElementById('fullscreen-btn');
@@ -255,10 +303,12 @@ const hasControls =
 
     if (!container || !mount) return;
 
+    const gameId = container.dataset.gameId || '';
     const gameUrl = container.dataset.gameUrl || '';
     const gameTitle = container.dataset.gameTitle || '';
     const gameSlug = container.dataset.gameSlug || '';
     const gameThumb = container.dataset.gameThumb || '';
+    const gameAllow = container.dataset.gameAllow || 'autoplay; fullscreen; gamepad; clipboard-write';
 
     let iframeLoaded = false;
 
@@ -266,27 +316,40 @@ const hasControls =
       if (iframeLoaded || !gameUrl) return;
       iframeLoaded = true;
       if (gate) gate.classList.add('hidden');
+      if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+
       const iframe = document.createElement('iframe');
       iframe.src = gameUrl;
       iframe.title = gameTitle;
       iframe.className = 'w-full h-full border-0';
-      iframe.setAttribute('allow', 'autoplay; fullscreen; gamepad; clipboard-write');
+      iframe.setAttribute('allow', gameAllow);
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute('loading', 'eager');
+
+      iframe.addEventListener('load', () => {
+        if (loadingOverlay) loadingOverlay.classList.add('hidden');
+      });
+      iframe.addEventListener('error', () => {
+        if (loadingOverlay) loadingOverlay.classList.add('hidden');
+        if (errorOverlay) errorOverlay.classList.remove('hidden');
+      });
+
       mount.appendChild(iframe);
     };
 
-    const checkAndMount = () => {
-      try {
-        if (localStorage.getItem('gamebix_consent') === 'accepted') {
-          loadIframe();
-        }
-      } catch {
-        // Ignore storage errors
+    const launchWithOptionalInterstitial = () => {
+      if (window.gamebixInterstitial && typeof window.gamebixInterstitial.maybeShow === 'function') {
+        window.gamebixInterstitial.maybeShow(loadIframe);
+      } else {
+        loadIframe();
       }
     };
 
-    checkAndMount();
+    try {
+      if (localStorage.getItem('gamebix_consent') === 'accepted') {
+        launchWithOptionalInterstitial();
+      }
+    } catch {}
 
     if (acceptBtn) {
       acceptBtn.addEventListener('click', () => {
@@ -297,7 +360,7 @@ const hasControls =
             localStorage.setItem('gamebix_consent', 'accepted');
           } catch {}
         }
-        loadIframe();
+        launchWithOptionalInterstitial();
       });
     }
 
@@ -307,7 +370,6 @@ const hasControls =
       }
     });
 
-    // Fullscreen button
     if (fullscreenBtn) {
       fullscreenBtn.addEventListener('click', () => {
         if (document.fullscreenElement) {
@@ -318,35 +380,23 @@ const hasControls =
       });
     }
 
-    // Recently played tracking
+    // Recently played
     try {
       const RECENT_KEY = 'gamebix_recent';
       const existing = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
       const entry = { slug: gameSlug, title: gameTitle, thumbnail: gameThumb, playedAt: Date.now() };
       const updated = [entry, ...existing.filter((item) => item && item.slug !== gameSlug)].slice(0, 24);
       localStorage.setItem(RECENT_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignore storage errors
-    }
+    } catch {}
 
-    // Favourites toggle
-    const FAV_KEY = 'gamebix_favourites';
-    const readFavs = () => {
-      try {
-        return JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-      } catch {
-        return [];
-      }
-    };
-
+    // Favourites (synced with shared gamebixFavs store)
     const syncFavUI = () => {
       if (!favBtn || !favIcon || !favLabel) return;
-      const favs = readFavs();
-      const isFav = favs.some((item) => item && item.slug === gameSlug);
+      const isFav = window.gamebixFavs ? window.gamebixFavs.has(gameId) : false;
       favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
       if (isFav) {
-        favIcon.setAttribute('fill', '#a800ff');
-        favIcon.setAttribute('stroke', '#b54cff');
+        favIcon.setAttribute('fill', '#e838ff');
+        favIcon.setAttribute('stroke', '#f472b6');
         favLabel.textContent = 'Favourited';
       } else {
         favIcon.setAttribute('fill', 'none');
@@ -356,19 +406,12 @@ const hasControls =
     };
 
     syncFavUI();
+    window.addEventListener('gamebix:favourites-changed', syncFavUI);
 
     if (favBtn) {
       favBtn.addEventListener('click', () => {
-        try {
-          const favs = readFavs();
-          const exists = favs.some((item) => item && item.slug === gameSlug);
-          const next = exists
-            ? favs.filter((item) => item && item.slug !== gameSlug)
-            : [{ slug: gameSlug, title: gameTitle, thumbnail: gameThumb }, ...favs];
-          localStorage.setItem(FAV_KEY, JSON.stringify(next));
-          syncFavUI();
-        } catch {
-          // Ignore storage errors
+        if (window.gamebixFavs && gameId) {
+          window.gamebixFavs.toggle(gameId);
         }
       });
     }

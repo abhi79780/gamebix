@@ -1,0 +1,95 @@
+---
+import AdSlot from './AdSlot.astro';
+---
+
+<div
+  id="gamebix-interstitial-modal"
+  class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0d0814]/85 backdrop-blur-md"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="interstitial-heading"
+>
+  <div class="relative w-full max-w-lg rounded-3xl bg-[#240a47] border border-white/20 p-5 sm:p-6 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between gap-3">
+      <span id="interstitial-heading" class="text-xs font-bold uppercase tracking-wider text-white/65">
+        Sponsored Break
+      </span>
+      <button
+        type="button"
+        id="interstitial-close-btn"
+        aria-label="Close advertisement and continue to game"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors cursor-pointer"
+      >
+        <span>Close</span>
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+
+    <AdSlot placement="interstitial" format="rectangle" />
+
+    <div class="flex justify-end pt-1">
+      <button
+        type="button"
+        id="interstitial-continue-btn"
+        class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors cursor-pointer"
+      >
+        Continue to Game →
+      </button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const STORAGE_KEY = 'gamebix_last_interstitial';
+    const modal = document.getElementById('gamebix-interstitial-modal');
+    const closeBtn = document.getElementById('interstitial-close-btn');
+    const continueBtn = document.getElementById('interstitial-continue-btn');
+
+    let pendingCallback = null;
+
+    const finish = () => {
+      if (modal) modal.classList.add('hidden');
+      const cb = pendingCallback;
+      pendingCallback = null;
+      if (typeof cb === 'function') cb();
+    };
+
+    if (closeBtn) closeBtn.addEventListener('click', finish);
+    if (continueBtn) continueBtn.addEventListener('click', finish);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+        finish();
+      }
+    });
+
+    window.gamebixInterstitial = {
+      maybeShow: (onContinue) => {
+        const ads = window.gamebixAds;
+        if (!ads || !ads.canShowInterstitial()) {
+          if (typeof onContinue === 'function') onContinue();
+          return false;
+        }
+
+        const cooldown = ads.getCooldownMs();
+        try {
+          const last = Number(sessionStorage.getItem(STORAGE_KEY) || '0');
+          if (last && Date.now() - last < cooldown) {
+            if (typeof onContinue === 'function') onContinue();
+            return false;
+          }
+          sessionStorage.setItem(STORAGE_KEY, String(Date.now()));
+        } catch {}
+
+        pendingCallback = onContinue;
+        if (modal) modal.classList.remove('hidden');
+
+        const slotEl = modal ? modal.querySelector('.gamebix-ad-slot') : null;
+        if (slotEl) {
+          ads.mountSlot(slotEl);
+        }
+        return true;
+      },
+    };
+  })();
+</script>

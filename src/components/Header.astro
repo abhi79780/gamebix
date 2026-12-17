@@ -7,64 +7,124 @@ const { activeNav = 'games' } = Astro.props;
 
 const navLinks = [
   { id: 'games', label: 'Games', href: '/' },
-  { id: 'community', label: 'Community', href: '/coming-soon?section=community' },
-  { id: 'merch', label: 'Merch', href: '/coming-soon?section=merch' },
   { id: 'support', label: 'Support', href: '/support' },
 ] as const;
 ---
 
-<header class="w-full bg-[#190633]/90 backdrop-blur-md border-b border-white/10 sticky top-0 z-40">
-  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-4">
+<header class="w-full bg-[#190633]/92 backdrop-blur-md border-b border-white/10 sticky top-0 z-40">
+  <div class="max-w-[1280px] mx-auto px-3 sm:px-6 min-h-[72px] sm:min-h-[92px] py-2.5 flex items-center justify-between gap-2 lg:gap-5">
     <!-- Brand -->
     <a
       href="/"
-      class="flex items-center gap-2.5 sm:gap-3 shrink-0 rounded-full"
+      class="flex items-center gap-2 sm:gap-4 shrink-0 rounded-full"
       aria-label="Gamebix Home"
     >
       <img
         src="/logo-icon.png"
         alt="Gamebix icon"
-        width="36"
-        height="36"
-        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover shrink-0"
+        width="58"
+        height="58"
+        class="w-9 h-9 sm:w-[58px] sm:h-[58px] rounded-full object-cover shrink-0"
       />
-      <span class="w-px h-6 bg-white/30 shrink-0" aria-hidden="true"></span>
+      <span class="w-px h-6 sm:h-10 bg-white/30 shrink-0" aria-hidden="true"></span>
       <img
         src="/logo-wordmark.png"
         alt="Gamebix"
-        width="120"
-        height="28"
-        class="h-5 sm:h-6 w-auto object-contain mix-blend-screen shrink-0"
+        width="200"
+        height="46"
+        class="h-6 sm:h-[46px] w-auto object-contain mix-blend-screen shrink-0"
       />
     </a>
 
-    <!-- Center Nav (Desktop) -->
-    <nav class="hidden md:flex items-center gap-2" aria-label="Primary navigation">
-      {navLinks.map((item) => {
-        const isActive = activeNav === item.id;
-        return (
-          <a
-            href={item.href}
-            aria-current={isActive ? 'page' : undefined}
-            class:list={[
-              'px-4 py-1.5 rounded-full text-sm transition-colors',
-              isActive
-                ? 'bg-[#d6b8ff] text-[#1c0836] font-bold'
-                : 'text-white/90 hover:text-white hover:bg-white/10 font-semibold',
-            ]}
-          >
-            {item.label}
-          </a>
-        );
-      })}
-    </nav>
+    <!-- Header Search Bar (after logo, before Games & Support) -->
+    <div id="header-search-wrapper" class="relative flex-1 max-w-xs lg:max-w-sm hidden md:block">
+      <form action="/search" method="get" role="search" class="relative flex items-center">
+        <label for="header-search-input" class="sr-only">Search games</label>
+        <svg
+          class="w-4 h-4 text-[#b54cff] absolute left-4 pointer-events-none"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="header-search-input"
+          type="text"
+          name="q"
+          placeholder="Search games..."
+          autocomplete="off"
+          class="w-full h-10 pl-10 pr-9 rounded-full bg-[#280b4f]/80 border border-[#b54cff]/45 text-sm text-white placeholder-white/55 focus:outline-none focus:border-[#b54cff] focus:shadow-[0_0_16px_rgba(181,76,255,0.45)] transition-all"
+        />
+        <button
+          type="button"
+          id="header-search-clear"
+          aria-label="Clear search"
+          class="hidden absolute right-3 w-5 h-5 rounded-full bg-white/15 hover:bg-white/25 text-white/90 flex items-center justify-center text-xs cursor-pointer"
+        >
+          ✕
+        </button>
+      </form>
 
-    <!-- Right Actions -->
-    <div class="flex items-center gap-2.5 shrink-0">
+      <!-- Instant Search Dropdown -->
+      <div
+        id="header-search-dropdown"
+        class="hidden absolute left-0 right-0 top-12 z-50 rounded-2xl bg-[#200840] border border-[#b54cff]/45 shadow-[0_16px_44px_rgba(0,0,0,0.75)] overflow-hidden"
+      >
+        <div id="header-search-results" class="max-h-80 overflow-y-auto divide-y divide-white/10"></div>
+      </div>
+    </div>
+
+    <!-- Navigation + Favourites + Download -->
+    <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      <nav class="hidden md:flex items-center gap-1.5" aria-label="Primary navigation">
+        {navLinks.map((item) => {
+          const isActive = activeNav === item.id;
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'px-4 py-1.5 rounded-full text-sm transition-colors',
+                isActive
+                  ? 'bg-[#d6b8ff] text-[#1c0836] font-bold'
+                  : 'text-white/90 hover:text-white hover:bg-white/10 font-semibold',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <!-- Header Favourites Button -->
+      <a
+        href="/favourites"
+        aria-label="My Favourite Games"
+        title="My Favourite Games"
+        class="relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#280b4f]/90 border border-[#b54cff]/45 hover:border-[#b54cff] hover:shadow-[0_0_14px_rgba(181,76,255,0.45)] text-white transition-all"
+      >
+        <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#f472b6]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+        <span
+          id="header-fav-count"
+          class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#d4f72a] text-[#140724] text-[10px] font-extrabold flex items-center justify-center leading-none shadow-sm"
+        >
+          0
+        </span>
+      </a>
+
+      <!-- Download (PWA Install) -->
       <button
         type="button"
         id="header-download-btn"
-        class="inline-flex items-center gap-1.5 px-4 sm:px-5 h-9 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] font-extrabold text-xs sm:text-sm transition-colors shadow-sm cursor-pointer"
+        class="inline-flex items-center gap-1.5 px-3 sm:px-5 h-9 sm:h-10 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] font-extrabold text-xs sm:text-sm transition-colors shadow-sm cursor-pointer"
       >
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -74,6 +134,7 @@ const navLinks = [
         <span>Download</span>
       </button>
 
+      <!-- Mobile Menu Toggle -->
       <button
         type="button"
         id="mobile-menu-toggle"
@@ -88,6 +149,50 @@ const navLinks = [
           <line x1="4" y1="18" x2="20" y2="18" />
         </svg>
       </button>
+    </div>
+  </div>
+
+  <!-- Mobile Search Bar -->
+  <div class="md:hidden px-4 pb-3">
+    <div id="mobile-search-wrapper" class="relative">
+      <form action="/search" method="get" role="search" class="relative flex items-center">
+        <label for="mobile-search-input" class="sr-only">Search games</label>
+        <svg
+          class="w-4 h-4 text-[#b54cff] absolute left-4 pointer-events-none"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="mobile-search-input"
+          type="text"
+          name="q"
+          placeholder="Search games..."
+          autocomplete="off"
+          class="w-full h-9 pl-10 pr-9 rounded-full bg-[#280b4f]/80 border border-[#b54cff]/45 text-sm text-white placeholder-white/55 focus:outline-none focus:border-[#b54cff] focus:shadow-[0_0_14px_rgba(181,76,255,0.45)] transition-all"
+        />
+        <button
+          type="button"
+          id="mobile-search-clear"
+          aria-label="Clear search"
+          class="hidden absolute right-3 w-5 h-5 rounded-full bg-white/15 hover:bg-white/25 text-white/90 flex items-center justify-center text-xs cursor-pointer"
+        >
+          ✕
+        </button>
+      </form>
+      <div
+        id="mobile-search-dropdown"
+        class="hidden absolute left-0 right-0 top-11 z-50 rounded-2xl bg-[#200840] border border-[#b54cff]/45 shadow-[0_16px_44px_rgba(0,0,0,0.75)] overflow-hidden"
+      >
+        <div id="mobile-search-results" class="max-h-72 overflow-y-auto divide-y divide-white/10"></div>
+      </div>
     </div>
   </div>
 
@@ -126,5 +231,118 @@ const navLinks = [
         toggle.setAttribute('aria-expanded', String(!isHidden));
       });
     }
+
+    // Shared header live search (desktop + mobile)
+    let indexPromise = null;
+    const getIndex = () => {
+      if (!indexPromise) {
+        indexPromise = fetch('/api/games-index.json')
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => []);
+      }
+      return indexPromise;
+    };
+
+    const escapeHtml = (str) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const setupSearch = (wrapperId, inputId, clearId, dropdownId, resultsId) => {
+      const wrapper = document.getElementById(wrapperId);
+      const input = document.getElementById(inputId);
+      const clearBtn = document.getElementById(clearId);
+      const dropdown = document.getElementById(dropdownId);
+      const resultsEl = document.getElementById(resultsId);
+      if (!wrapper || !input || !dropdown || !resultsEl) return;
+
+      const renderResults = async () => {
+        const q = (input.value || '').trim().toLowerCase();
+        if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+
+        if (!q) {
+          dropdown.classList.add('hidden');
+          resultsEl.innerHTML = '';
+          return;
+        }
+
+        dropdown.classList.remove('hidden');
+        resultsEl.innerHTML = '<div class="p-3 text-xs text-white/70">Searching...</div>';
+
+        const games = await getIndex();
+        const matches = games
+          .filter(
+            (g) =>
+              (g.title && g.title.toLowerCase().includes(q)) ||
+              (Array.isArray(g.categories) && g.categories.some((c) => c.toLowerCase().includes(q)))
+          )
+          .slice(0, 8);
+
+        if (matches.length === 0) {
+          resultsEl.innerHTML = `
+            <div class="p-4 text-center">
+              <p class="text-sm font-bold text-white">No games found</p>
+              <p class="text-xs text-white/65 mt-0.5">Try another title or genre.</p>
+            </div>
+          `;
+          return;
+        }
+
+        resultsEl.innerHTML =
+          matches
+            .map(
+              (g) => `
+            <a href="/games/${encodeURIComponent(g.slug)}" class="flex items-center gap-3 p-2.5 hover:bg-white/10 transition-colors">
+              <img src="${escapeHtml(g.thumbnail)}" alt="" class="w-12 h-9 rounded-lg object-cover bg-[#2a0e54] shrink-0" />
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(g.title)}</p>
+                <p class="text-[11px] text-white/60 truncate">${escapeHtml((g.categories || []).slice(0, 3).join(', '))}</p>
+              </div>
+            </a>
+          `
+            )
+            .join('') +
+          `<a href="/search?q=${encodeURIComponent(input.value.trim())}" class="block p-2.5 text-center text-xs font-bold text-[#d4f72a] hover:bg-white/10 transition-colors">View all results →</a>`;
+      };
+
+      input.addEventListener('focus', () => {
+        getIndex();
+        if ((input.value || '').trim()) renderResults();
+      });
+      input.addEventListener('input', renderResults);
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          input.value = '';
+          dropdown.classList.add('hidden');
+          resultsEl.innerHTML = '';
+          clearBtn.classList.add('hidden');
+          input.focus();
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target instanceof Node && !wrapper.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    };
+
+    setupSearch(
+      'header-search-wrapper',
+      'header-search-input',
+      'header-search-clear',
+      'header-search-dropdown',
+      'header-search-results'
+    );
+    setupSearch(
+      'mobile-search-wrapper',
+      'mobile-search-input',
+      'mobile-search-clear',
+      'mobile-search-dropdown',
+      'mobile-search-results'
+    );
   })();
 </script>

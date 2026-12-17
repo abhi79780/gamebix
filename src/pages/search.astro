@@ -5,28 +5,32 @@ import { getGamesCatalog } from '../lib/playgama';
 import { formatCategoryName } from '../lib/categories';
 
 const catalog = await getGamesCatalog();
-const searchableGames = catalog.games.map((g) => ({
-  slug: g.slug,
-  title: g.title,
-  thumbnail: g.thumbnail,
-  categories: g.categories,
-}));
+const topCategories = catalog.categories.slice(0, 18);
 ---
 
 <BaseLayout
-  title="Search Games — Gamebix"
+  title="Browse & Search Games — Gamebix"
   description="Search and filter free online browser games on Gamebix by title or category."
   canonicalPath="/search"
   activeNav="games"
 >
   <section aria-labelledby="search-heading" class="space-y-6">
-    <div>
-      <h1 id="search-heading" class="text-2xl sm:text-3xl font-extrabold text-white">
-        Search <span class="text-[#b54cff]">Games</span>
-      </h1>
-      <p class="text-sm text-white/65 mt-1">
-        Find games by name or filter by category.
-      </p>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 id="search-heading" class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+          BROWSE <span class="text-[#d4f72a]">GAMES</span>
+        </h1>
+        <p class="text-sm text-white/75 mt-1">
+          Search {catalog.games.length.toLocaleString()} free browser games by title or category.
+        </p>
+      </div>
+      <a
+        href="/"
+        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Back to Home</span>
+      </a>
     </div>
 
     {catalog.status !== 'ok' ? (
@@ -37,7 +41,7 @@ const searchableGames = catalog.games.map((g) => ({
           <div class="relative flex-1">
             <label for="page-search-input" class="sr-only">Search games</label>
             <svg
-              class="w-4 h-4 text-[#b54cff] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              class="w-4 h-4 text-[#d4f72a] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -52,15 +56,15 @@ const searchableGames = catalog.games.map((g) => ({
             <input
               id="page-search-input"
               type="search"
-              placeholder="Search games..."
+              placeholder="Search games by title or genre..."
               autocomplete="off"
-              class="w-full h-11 pl-11 pr-4 rounded-full bg-[#171021] border border-[#b54cff]/40 text-sm text-white placeholder-white/55 focus:border-[#b54cff]"
+              class="w-full h-11 pl-11 pr-4 rounded-full bg-[#240a47] border border-white/20 text-sm text-white placeholder-white/55 focus:border-[#d4f72a]"
             />
           </div>
           <button
             type="button"
             id="search-reset-btn"
-            class="px-5 h-11 rounded-full bg-[#171021] border border-white/15 hover:border-[#b54cff] text-sm font-semibold text-white/85 hover:text-white transition-colors cursor-pointer"
+            class="px-5 h-11 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-sm font-bold text-white transition-colors cursor-pointer"
           >
             Clear Filters
           </button>
@@ -71,38 +75,54 @@ const searchableGames = catalog.games.map((g) => ({
           <button
             type="button"
             data-cat="all"
-            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#a800ff] text-white border border-[#b54cff] cursor-pointer transition-colors"
+            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#d4f72a] text-[#140724] border border-[#d4f72a] cursor-pointer transition-colors"
           >
-            All ({catalog.games.length})
+            All ({catalog.games.length.toLocaleString()})
           </button>
-          {catalog.categories.map((cat) => (
+          {topCategories.map((cat) => (
             <button
               type="button"
               data-cat={cat}
-              class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#171021] text-white/80 border border-white/15 hover:border-[#b54cff] cursor-pointer transition-colors"
+              class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#240a47] text-white/85 border border-white/15 hover:border-[#d4f72a] cursor-pointer transition-colors"
             >
               {formatCategoryName(cat)}
             </button>
           ))}
         </div>
 
-        <p id="search-results-count" class="text-xs sm:text-sm text-white/65"></p>
+        <p id="search-results-count" class="text-xs sm:text-sm text-white/75"></p>
+
+        <!-- Loading state -->
+        <div id="search-loading-state" class="rounded-2xl bg-[#240a47] border border-white/15 p-8 text-center">
+          <div class="w-8 h-8 border-2 border-[#d4f72a] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+          <p class="text-sm text-white/80 font-semibold">Loading game catalogue...</p>
+        </div>
+
+        <!-- Error state -->
+        <div id="search-error-state" class="hidden rounded-2xl bg-[#240a47] border border-red-400/40 p-8 text-center">
+          <p class="text-white font-bold mb-1">Failed to load game index</p>
+          <p class="text-sm text-white/70">Please refresh the page to try again.</p>
+        </div>
 
         <div
           id="search-results-grid"
-          class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5"
+          class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"
         ></div>
 
-        <div id="search-empty-state" class="hidden rounded-2xl bg-[#171021] border border-white/10 p-8 text-center">
-          <p class="text-white/85 font-semibold mb-1">No matching games found</p>
-          <p class="text-sm text-white/60">Try a different search term or clear the category filter.</p>
+        <div id="search-load-more-wrap" class="hidden text-center pt-2">
+          <button
+            type="button"
+            id="search-load-more-btn"
+            class="px-6 py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors cursor-pointer"
+          >
+            Load More Games
+          </button>
         </div>
 
-        <script
-          id="gamebix-catalog-data"
-          type="application/json"
-          set:html={JSON.stringify(searchableGames)}
-        />
+        <div id="search-empty-state" class="hidden rounded-2xl bg-[#240a47] border border-white/15 p-8 text-center">
+          <p class="text-white/90 font-semibold mb-1">No matching games found</p>
+          <p class="text-sm text-white/65">Try a different search term or clear the category filter.</p>
+        </div>
       </>
     )}
   </section>
@@ -110,51 +130,57 @@ const searchableGames = catalog.games.map((g) => ({
 
 <script is:inline>
   (() => {
-    const dataEl = document.getElementById('gamebix-catalog-data');
-    if (!dataEl) return;
-
-    let games = [];
-    try {
-      games = JSON.parse(dataEl.textContent || '[]');
-    } catch {
-      games = [];
-    }
-
     const input = document.getElementById('page-search-input');
-    const headerInput = document.getElementById('header-search');
     const resetBtn = document.getElementById('search-reset-btn');
     const grid = document.getElementById('search-results-grid');
     const countEl = document.getElementById('search-results-count');
     const emptyEl = document.getElementById('search-empty-state');
+    const loadingEl = document.getElementById('search-loading-state');
+    const errorEl = document.getElementById('search-error-state');
+    const loadMoreWrap = document.getElementById('search-load-more-wrap');
+    const loadMoreBtn = document.getElementById('search-load-more-btn');
     const pills = Array.from(document.querySelectorAll('.cat-pill'));
+
+    if (!grid) return;
+
+    const PAGE_SIZE = 48;
+    let games = [];
+    let visibleLimit = PAGE_SIZE;
 
     const params = new URLSearchParams(window.location.search);
     let currentQuery = (params.get('q') || '').trim();
     let currentCat = (params.get('cat') || 'all').trim().toLowerCase();
+    const filterParam = (params.get('filter') || '').trim().toLowerCase();
 
     if (input) input.value = currentQuery;
-    if (headerInput && currentQuery) headerInput.value = currentQuery;
 
     const updatePillStyles = () => {
       pills.forEach((pill) => {
         const cat = pill.getAttribute('data-cat') || 'all';
         const active = cat === currentCat;
         pill.className = active
-          ? 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#a800ff] text-white border border-[#b54cff] cursor-pointer transition-colors'
-          : 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#171021] text-white/80 border border-white/15 hover:border-[#b54cff] cursor-pointer transition-colors';
+          ? 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#d4f72a] text-[#140724] border border-[#d4f72a] cursor-pointer transition-colors'
+          : 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#240a47] text-white/85 border border-white/15 hover:border-[#d4f72a] cursor-pointer transition-colors';
       });
     };
 
     const escapeHtml = (str) =>
-      String(str)
+      String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
-    const render = () => {
+    const getFiltered = () => {
       const q = currentQuery.toLowerCase();
-      const filtered = games.filter((g) => {
+      let pool = games;
+      if (filterParam === 'new' && currentCat === 'all' && !q) {
+        pool = games.slice(6);
+      } else if (filterParam === 'popular' && currentCat === 'all' && !q) {
+        pool = games.slice(12);
+      }
+
+      return pool.filter((g) => {
         const matchesCat =
           currentCat === 'all' ||
           (Array.isArray(g.categories) && g.categories.includes(currentCat));
@@ -164,40 +190,67 @@ const searchableGames = catalog.games.map((g) => ({
           (Array.isArray(g.categories) && g.categories.some((c) => c.includes(q)));
         return matchesCat && matchesQuery;
       });
+    };
+
+    const render = () => {
+      const filtered = getFiltered();
+      const slice = filtered.slice(0, visibleLimit);
 
       if (countEl) {
-        countEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'game' : 'games'}`;
+        countEl.textContent = `Showing ${slice.length.toLocaleString()} of ${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'game' : 'games'}`;
       }
-
-      if (!grid || !emptyEl) return;
 
       if (filtered.length === 0) {
         grid.innerHTML = '';
-        emptyEl.classList.remove('hidden');
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
         return;
       }
 
-      emptyEl.classList.add('hidden');
-      grid.innerHTML = filtered
+      if (emptyEl) emptyEl.classList.add('hidden');
+      grid.innerHTML = slice
         .map(
           (g) => `
-          <a href="/games/${encodeURIComponent(g.slug)}" class="group block focus-visible:outline-none">
-            <article class="flex flex-col">
-              <div class="relative overflow-hidden bg-[#171021] border border-white/10 game-card-hover rounded-xl aspect-[16/10]">
+          <article class="group relative flex flex-col">
+            <div class="relative overflow-hidden rounded-2xl aspect-[4/3] bg-[#2a0e54] border border-white/15 game-card-hover">
+              <a href="/games/${encodeURIComponent(g.slug)}" class="block w-full h-full focus-visible:outline-none">
                 ${
                   g.thumbnail
                     ? `<img src="${escapeHtml(g.thumbnail)}" alt="${escapeHtml(g.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />`
-                    : `<div class="w-full h-full flex items-center justify-center bg-[#171021] text-white/40 text-xs px-3 text-center">${escapeHtml(g.title)}</div>`
+                    : `<div class="w-full h-full flex items-center justify-center bg-[#2a0e54] text-white/50 text-xs px-3 text-center">${escapeHtml(g.title)}</div>`
                 }
-              </div>
-              <h3 class="mt-2 font-semibold text-white/95 group-hover:text-[#b54cff] transition-colors truncate text-xs sm:text-[13px]">
-                ${escapeHtml(g.title)}
-              </h3>
-            </article>
-          </a>
+              </a>
+              <button
+                type="button"
+                class="fav-heart-btn absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-xs border border-white/15 flex items-center justify-center transition-transform duration-200 cursor-pointer"
+                data-game-id="${escapeHtml(g.id)}"
+                aria-label="Save ${escapeHtml(g.title)} to favourites"
+                aria-pressed="false"
+              >
+                <svg class="fav-heart-svg w-4 h-4 text-white transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+              </button>
+            </div>
+            <a href="/games/${encodeURIComponent(g.slug)}" class="mt-2 font-bold text-white group-hover:text-[#d4f72a] transition-colors truncate text-sm">
+              ${escapeHtml(g.title)}
+            </a>
+          </article>
         `
         )
         .join('');
+
+      if (window.gamebixFavs) {
+        window.gamebixFavs.sync();
+      }
+
+      if (loadMoreWrap) {
+        if (slice.length < filtered.length) {
+          loadMoreWrap.classList.remove('hidden');
+        } else {
+          loadMoreWrap.classList.add('hidden');
+        }
+      }
     };
 
     const syncUrl = () => {
@@ -212,6 +265,7 @@ const searchableGames = catalog.games.map((g) => ({
     if (input) {
       input.addEventListener('input', (e) => {
         currentQuery = (e.target.value || '').trim();
+        visibleLimit = PAGE_SIZE;
         syncUrl();
         render();
       });
@@ -220,6 +274,7 @@ const searchableGames = catalog.games.map((g) => ({
     pills.forEach((pill) => {
       pill.addEventListener('click', () => {
         currentCat = (pill.getAttribute('data-cat') || 'all').toLowerCase();
+        visibleLimit = PAGE_SIZE;
         updatePillStyles();
         syncUrl();
         render();
@@ -230,6 +285,7 @@ const searchableGames = catalog.games.map((g) => ({
       resetBtn.addEventListener('click', () => {
         currentQuery = '';
         currentCat = 'all';
+        visibleLimit = PAGE_SIZE;
         if (input) input.value = '';
         updatePillStyles();
         syncUrl();
@@ -237,7 +293,28 @@ const searchableGames = catalog.games.map((g) => ({
       });
     }
 
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => {
+        visibleLimit += PAGE_SIZE;
+        render();
+      });
+    }
+
     updatePillStyles();
-    render();
+
+    fetch('/api/games-index.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        games = Array.isArray(data) ? data : [];
+        if (loadingEl) loadingEl.classList.add('hidden');
+        render();
+      })
+      .catch(() => {
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (errorEl) errorEl.classList.remove('hidden');
+      });
   })();
 </script>

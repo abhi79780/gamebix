@@ -8,12 +8,12 @@ interface Props {
 const { game } = Astro.props;
 ---
 
-<a
-  href={`/games/${game.slug}`}
-  class="group block focus-visible:outline-none"
->
-  <article class="flex flex-col">
-    <div class="relative overflow-hidden rounded-2xl aspect-[4/3] bg-[#2a0e54] border border-white/15 game-card-hover">
+<article class="group relative flex flex-col">
+  <div class="relative overflow-hidden rounded-2xl aspect-[4/3] bg-[#2a0e54] border border-white/15 game-card-hover">
+    <a
+      href={`/games/${game.slug}`}
+      class="block w-full h-full focus-visible:outline-none"
+    >
       {game.thumbnail ? (
         <img
           src={game.thumbnail}
@@ -27,15 +27,41 @@ const { game } = Astro.props;
           {game.title}
         </div>
       )}
-    </div>
-    <h3 class="mt-2 font-bold text-white group-hover:text-[#d4f72a] transition-colors truncate text-sm">
-      {game.title}
-    </h3>
-    {typeof game.playCount === 'number' && game.playCount > 0 && (
-      <p class="text-xs text-white/75 flex items-center gap-1 mt-0.5">
-        <span aria-hidden="true">🔥</span>
-        <span>{formatPlayCount(game.playCount)}</span>
-      </p>
-    )}
-  </article>
-</a>
+    </a>
+
+    <button
+      type="button"
+      class="fav-heart-btn absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-xs border border-white/15 flex items-center justify-center transition-transform duration-200 cursor-pointer"
+      data-game-id={game.id}
+      aria-label={`Save ${game.title} to favourites`}
+      aria-pressed="false"
+    >
+      <svg
+        class="fav-heart-svg w-4 h-4 text-white transition-transform duration-200"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+      </svg>
+    </button>
+  </div>
+
+  <a
+    href={`/games/${game.slug}`}
+    class="mt-2 font-bold text-white group-hover:text-[#d4f72a] transition-colors truncate text-sm"
+  >
+    {game.title}
+  </a>
+
+  {typeof game.playCount === 'number' && game.playCount > 0 && (
+    <p class="text-xs text-white/75 flex items-center gap-1 mt-0.5">
+      <span aria-hidden="true">🔥</span>
+      <span>{formatPlayCount(game.playCount)}</span>
+    </p>
+  )}
+</article>
