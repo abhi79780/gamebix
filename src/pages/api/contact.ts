@@ -127,6 +127,11 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     if (error) {
+      console.error('[api/contact] Resend error:', {
+        name: error.name,
+        statusCode: (error as { statusCode?: number }).statusCode ?? null,
+        message: error.message,
+      });
       return jsonResponse(
         {
           ok: false,
