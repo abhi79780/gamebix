@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gamebix.vercel.app/sitemap.xml
+Sitemap: https://www.gamebix.website/sitemap.xml

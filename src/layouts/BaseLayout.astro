@@ -25,7 +25,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const siteUrl = 'https://gamebix.vercel.app';
+const siteUrl = 'https://www.gamebix.website';
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteUrl).toString();
 ---
@@ -67,6 +67,10 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteU
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Google AdSense Verification -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4928450671921241"
+      crossorigin="anonymous"></script>
   </head>
   <body class="text-white antialiased selection:bg-[#d4f72a] selection:text-[#140724]">
     <a

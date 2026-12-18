@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { getGamesCatalog } from '../lib/playgama';
 import { HOME_CATEGORY_TILES } from '../lib/categories';
 
-const SITE_URL = 'https://gamebix.vercel.app';
+const SITE_URL = 'https://www.gamebix.website';
 
 export const GET: APIRoute = async () => {
   const catalog = await getGamesCatalog();

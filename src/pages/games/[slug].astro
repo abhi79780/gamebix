@@ -58,7 +58,7 @@ const gameJsonLd = {
   '@type': 'VideoGame',
   name: game.title,
   description: (game.description || `Play ${game.title} free in your browser on Gamebix.`).slice(0, 300),
-  url: `https://gamebix.vercel.app/games/${game.slug}`,
+  url: `https://www.gamebix.website/games/${game.slug}`,
   ...(game.thumbnail ? { image: game.thumbnail } : {}),
   ...(game.categories.length > 0 ? { genre: game.categories.map(formatCategoryName) } : {}),
   ...(game.mobileReady && game.mobileReady.length > 0
