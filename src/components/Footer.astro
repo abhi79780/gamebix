@@ -6,7 +6,7 @@ const currentYear = new Date().getFullYear();
 
 <footer class="mt-16 bg-[#130426]/90 border-t border-white/10">
   <div class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 pb-8">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8 pb-10 border-b border-white/10">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 pb-10 border-b border-white/10">
       <!-- Brand column -->
       <div class="space-y-3">
         <a href="/" class="inline-flex items-center gap-2.5">
@@ -37,18 +37,8 @@ const currentYear = new Date().getFullYear();
         <ul class="space-y-2 text-xs sm:text-sm text-white/75">
           <li><a href="/" class="hover:text-[#d4f72a] transition-colors">Games</a></li>
           <li><a href="/categories" class="hover:text-[#d4f72a] transition-colors">Categories</a></li>
-          <li><a href="/search?filter=trending" class="hover:text-[#d4f72a] transition-colors">Trending</a></li>
-          <li><a href="/search?filter=new" class="hover:text-[#d4f72a] transition-colors">New Games</a></li>
-        </ul>
-      </div>
-
-      <!-- Community -->
-      <div>
-        <h3 class="text-sm font-bold text-white mb-3">Community</h3>
-        <ul class="space-y-2 text-xs sm:text-sm text-white/75">
-          <li><a href="/coming-soon?section=discord" class="hover:text-[#d4f72a] transition-colors">Discord</a></li>
-          <li><a href="/coming-soon?section=forum" class="hover:text-[#d4f72a] transition-colors">Forum</a></li>
-          <li><a href="/coming-soon?section=leaderboard" class="hover:text-[#d4f72a] transition-colors">Leaderboard</a></li>
+          <li><a href="/collections" class="hover:text-[#d4f72a] transition-colors">Collections</a></li>
+          <li><a href="/blog" class="hover:text-[#d4f72a] transition-colors">Guides &amp; Blog</a></li>
         </ul>
       </div>
 
@@ -59,6 +49,7 @@ const currentYear = new Date().getFullYear();
           <li><a href="/about" class="hover:text-[#d4f72a] transition-colors">About Us</a></li>
           <li><a href="/contact" class="hover:text-[#d4f72a] transition-colors">Contact</a></li>
           <li><a href="/support" class="hover:text-[#d4f72a] transition-colors">Support</a></li>
+          <li><a href={`mailto:${SITE_CONFIG.contactEmail}`} class="hover:text-[#d4f72a] transition-colors">{SITE_CONFIG.contactEmail}</a></li>
         </ul>
       </div>
     </div>
@@ -67,9 +58,10 @@ const currentYear = new Date().getFullYear();
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/65">
       <p>© {currentYear} GAMEBIX. All rights reserved.</p>
       <nav class="flex flex-wrap items-center gap-5" aria-label="Legal navigation">
-        <a href="/terms" class="hover:text-white transition-colors">Terms of Service</a>
-        <a href="/privacy" class="hover:text-white transition-colors">Privacy Policy</a>
-        <a href="/cookies" class="hover:text-white transition-colors">Cookie Policy</a>
+        <a href="/terms" class="hover:text-white transition-colors">Terms &amp; Conditions</a>
+        <a href="/privacy-policy" class="hover:text-white transition-colors">Privacy Policy</a>
+        <a href="/cookie-policy" class="hover:text-white transition-colors">Cookie Policy</a>
+        <a href="/disclaimer" class="hover:text-white transition-colors">Disclaimer</a>
         <button
           type="button"
           id="footer-cookie-settings"

@@ -17,7 +17,8 @@ export const SOCIAL_LINKS: SocialLink[] = [
 
 export const SITE_CONFIG = {
   name: 'Gamebix',
-  url: 'https://gamebix.xyz',
+  url: 'https://gamebix.vercel.app',
+  contactEmail: 'gamebixofficial@gmail.com',
   description:
     'Play free online games anytime, anywhere. No download, no signup — just play!',
 };

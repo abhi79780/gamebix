@@ -1,39 +1,74 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 ---
 
 <BaseLayout
-  title="Terms of Service — Gamebix"
-  description="Terms of service for using Gamebix free online browser games."
+  title="Terms & Conditions — Gamebix"
+  description="Terms and Conditions for using Gamebix, covering acceptable use, third-party Playgama game ownership, intellectual property, disclaimers, and liability."
   canonicalPath="/terms"
   activeNav="none"
 >
   <article class="max-w-3xl space-y-6 text-sm sm:text-base text-white/80 leading-relaxed">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Terms & Conditions' }]} />
+
     <header>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
-        Terms of <span class="text-[#b54cff]">Service</span>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        TERMS &amp; <span class="text-[#d4f72a]">CONDITIONS</span>
       </h1>
-      <p class="text-xs sm:text-sm text-white/55 mt-1">Last updated: December 2026</p>
+      <p class="text-xs sm:text-sm text-white/60 mt-1">Last updated: December 2026</p>
     </header>
 
-    <section class="rounded-2xl bg-[#171021] border border-white/10 p-6 space-y-3">
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
       <h2 class="text-lg font-bold text-white">1. Acceptance of Terms</h2>
       <p>
-        By accessing and using Gamebix (https://gamebix.xyz), you agree to comply with these Terms of Service and all applicable laws.
+        By accessing or using Gamebix (<strong>https://gamebix.vercel.app</strong>), you agree to be bound by these Terms &amp; Conditions and all applicable laws. If you do not agree with these terms, please discontinue use of the website.
       </p>
     </section>
 
-    <section class="rounded-2xl bg-[#171021] border border-white/10 p-6 space-y-3">
-      <h2 class="text-lg font-bold text-white">2. Games and Third-Party Content</h2>
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">2. Website Usage &amp; Acceptable Behavior</h2>
+      <p>Gamebix is provided for personal, non-commercial entertainment. When using the website, you agree not to:</p>
+      <ul class="list-disc pl-5 space-y-1.5 text-white/75">
+        <li>Attempt to disrupt, overload, or interfere with Gamebix's servers, hosting infrastructure, or embedded game frames.</li>
+        <li>Use automated scrapers, bots, or scripts to harvest game assets, catalogue data, or content without permission.</li>
+        <li>Bypass or tamper with consent controls, security headers, or third-party game licensing attributions.</li>
+        <li>Use the website for any unlawful, abusive, or fraudulent purpose.</li>
+      </ul>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">3. Third-Party Games &amp; Licensing</h2>
       <p>
-        Games available on Gamebix are provided via Playgama and belong to their respective developers and publishers. Gamebix does not modify the games or remove their original branding.
+        Browser games featured on Gamebix are embedded through the <strong>Playgama</strong> partner network. All game titles, code, artwork, audio, and trademarks remain the exclusive property of their respective developers, publishers, and licensors. Gamebix does not claim ownership over third-party games and does not modify game binaries or remove original branding.
       </p>
     </section>
 
-    <section class="rounded-2xl bg-[#171021] border border-white/10 p-6 space-y-3">
-      <h2 class="text-lg font-bold text-white">3. Disclaimer</h2>
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">4. Gamebix Intellectual Property</h2>
       <p>
-        Gamebix is provided "as is" without warranties of any kind. We are not responsible for temporary unavailability of third-party game servers or external content.
+        The Gamebix name, logo, website layout, and original editorial guides, tips, and collections published on Gamebix are the property of Gamebix and may not be copied or redistributed for commercial purposes without permission.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">5. External Links &amp; Third-Party Services</h2>
+      <p>
+        Gamebix contains embedded third-party games and links to external websites (such as Playgama or external privacy resources). Gamebix does not control and is not responsible for the availability, content, or privacy practices of external sites or third-party game servers.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">6. Disclaimers &amp; Limitation of Liability</h2>
+      <p>
+        Gamebix and all embedded games are provided on an <strong>"as is"</strong> and <strong>"as available"</strong> basis without warranties of any kind, whether express or implied, including merchantability, fitness for a particular purpose, or uninterrupted availability. To the maximum extent permitted by applicable law, Gamebix shall not be liable for any indirect, incidental, or consequential damages arising from your use of the website or third-party games. Nothing in these Terms &amp; Conditions limits or overrides mandatory consumer or legal rights that cannot be excluded under applicable law.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">7. Changes &amp; Contact Information</h2>
+      <p>
+        We may update these Terms &amp; Conditions from time to time. If you have questions about these terms or wish to report a copyright or content concern, please reach out via our <a href="/contact" class="text-[#d4f72a] underline">Contact</a> page or email <a href="mailto:gamebixofficial@gmail.com" class="text-[#d4f72a] underline">gamebixofficial@gmail.com</a>.
       </p>
     </section>
   </article>

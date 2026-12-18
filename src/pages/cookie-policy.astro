@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="Cookie Policy — Gamebix"
+  description="Detailed Cookie Policy for Gamebix explaining local browser storage, Playgama game embed cookies, and advertising consent controls."
+  canonicalPath="/cookie-policy"
+  activeNav="none"
+>
+  <article class="max-w-3xl space-y-6 text-sm sm:text-base text-white/80 leading-relaxed">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Cookie Policy' }]} />
+
+    <header>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        COOKIE <span class="text-[#d4f72a]">POLICY</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-white/60 mt-1">Last updated: December 2026</p>
+    </header>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">1. How Gamebix Uses Storage & Cookies</h2>
+      <p>
+        Gamebix uses lightweight browser <code class="text-[#d4f72a]">localStorage</code> for core site features (such as saving your Favourite games and remembering your consent decision) and loads third-party game or advertising cookies only after you explicitly click <strong>Accept</strong>.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">2. Categories of Storage & Cookies</h2>
+      <div class="space-y-3">
+        <div class="rounded-xl bg-[#16052e] border border-white/10 p-4">
+          <h3 class="font-bold text-white text-sm mb-1">Strictly Necessary / Functional Storage</h3>
+          <p class="text-xs sm:text-sm text-white/75">
+            Stores <code class="text-[#d4f72a]">gamebix_consent</code> and <code class="text-[#d4f72a]">gamebix_consent_prefs</code> (your consent choices), <code class="text-[#d4f72a]">gamebix_fav_ids</code> (your saved favourite game IDs), and <code class="text-[#d4f72a]">gamebix_recent</code> (your recent game history).
+          </p>
+        </div>
+        <div class="rounded-xl bg-[#16052e] border border-white/10 p-4">
+          <h3 class="font-bold text-white text-sm mb-1">Third-Party Game Embeds (Playgama)</h3>
+          <p class="text-xs sm:text-sm text-white/75">
+            Loaded only after consent. Playgama embeds may use cookies and local storage to save game progress, prevent fraud, and serve in-game advertisements.
+          </p>
+        </div>
+        <div class="rounded-xl bg-[#16052e] border border-white/10 p-4">
+          <h3 class="font-bold text-white text-sm mb-1">Advertising Cookies (Google AdSense, when enabled)</h3>
+          <p class="text-xs sm:text-sm text-white/75">
+            Loaded only after consent and when advertising is enabled. Used to serve, cap, and measure advertisements.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">3. Managing Your Preferences (Accept, Reject &amp; Customize)</h2>
+      <p>
+        You can click <strong>Accept</strong>, <strong>Reject</strong>, or <strong>Customize Preferences</strong> to choose whether to enable Third-Party Game Embeds and Advertising Cookies independently. You can revisit and change your choices at any time using the button below or the <strong>Cookie Settings</strong> link in the footer.
+      </p>
+      <button
+        type="button"
+        id="cookie-policy-manage-btn"
+        class="px-5 py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors cursor-pointer"
+      >
+        Change Cookie Preferences
+      </button>
+    </section>
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('cookie-policy-manage-btn');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (window.gamebixConsent) {
+          window.gamebixConsent.openBanner();
+        }
+      });
+    }
+  })();
+</script>

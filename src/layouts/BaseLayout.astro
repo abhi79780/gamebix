@@ -13,6 +13,7 @@ interface Props {
   canonicalPath?: string;
   ogImage?: string;
   activeNav?: 'games' | 'community' | 'merch' | 'support' | 'none';
+  noindex?: boolean;
 }
 
 const {
@@ -21,9 +22,10 @@ const {
   canonicalPath = Astro.url.pathname,
   ogImage = '/logo-icon.png',
   activeNav = 'games',
+  noindex = false,
 } = Astro.props;
 
-const siteUrl = 'https://gamebix.xyz';
+const siteUrl = 'https://gamebix.vercel.app';
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteUrl).toString();
 ---
@@ -35,6 +37,7 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteU
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#1b0736" />

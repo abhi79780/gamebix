@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getGamesCatalog } from '../../lib/playgama';
+
+const catalog = await getGamesCatalog();
+const puzzleSample = catalog.games.filter((g) => g.categories.includes('puzzle')).slice(0, 3);
+const actionSample = catalog.games.filter((g) => g.categories.includes('action')).slice(0, 3);
+---
+
+<BaseLayout
+  title="Browser Game Guides — Gamebix"
+  description="Original browser gaming guides covering HTML5 controls, WebGL performance, and genre fundamentals on Gamebix."
+  canonicalPath="/blog/game-guides"
+  activeNav="none"
+>
+  <article class="max-w-4xl space-y-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: '/' },
+        { label: 'Guides & Blog', href: '/blog' },
+        { label: 'Game Guides' },
+      ]}
+    />
+
+    <header class="space-y-2">
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        GAME <span class="text-[#d4f72a]">GUIDES</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/80">
+        Practical guides to getting the most out of free HTML5 and WebGL browser games on Gamebix.
+      </p>
+    </header>
+
+    <section class="rounded-3xl bg-[#240a47] border border-white/15 p-6 sm:p-8 space-y-4">
+      <h2 class="text-xl font-extrabold text-white">1. Desktop & Mobile Browser Controls Guide</h2>
+      <p class="text-sm sm:text-base text-white/80 leading-relaxed">
+        Modern browser games support multiple input methods depending on your device. On desktop, action and racing titles typically rely on <strong class="text-white">WASD</strong> or <strong class="text-white">Arrow Keys</strong> for movement and <strong class="text-white">Space</strong> or mouse clicks for primary actions, while puzzle and management games use mouse drag-and-drop. On phones and tablets, touch-ready games adapt automatically to tap, swipe, and virtual joystick controls.
+      </p>
+      <p class="text-sm text-white/75">
+        Every Gamebix game page displays the specific controls and supported devices provided by Playgama so you know what to expect before launching.
+      </p>
+    </section>
+
+    <section class="rounded-3xl bg-[#240a47] border border-white/15 p-6 sm:p-8 space-y-4">
+      <h2 class="text-xl font-extrabold text-white">2. Getting Smooth 60 FPS in WebGL & 3D Browser Games</h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base text-white/80">
+        <li>Enable <strong class="text-white">Hardware Acceleration</strong> in your browser settings so 3D scenes render on your GPU rather than CPU.</li>
+        <li>Close unused heavy tabs or background video streams before launching large 3D action or simulation games.</li>
+        <li>Use the <strong class="text-white">Fullscreen</strong> button on the game page to eliminate accidental scrolling with arrow keys or spacebar.</li>
+      </ul>
+      {actionSample.length > 0 && (
+        <div class="pt-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#d4f72a] mb-2">Try Action Games:</p>
+          <div class="flex flex-wrap gap-2">
+            {actionSample.map((g) => (
+              <a
+                href={`/games/${g.slug}`}
+                class="px-3.5 py-1.5 rounded-full bg-[#16052e] border border-white/15 hover:border-[#d4f72a] text-xs font-semibold text-white transition-colors"
+              >
+                {g.title} →
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+
+    <section class="rounded-3xl bg-[#240a47] border border-white/15 p-6 sm:p-8 space-y-4">
+      <h2 class="text-xl font-extrabold text-white">3. Understanding Puzzle, Merge & Logic Games</h2>
+      <p class="text-sm sm:text-base text-white/80 leading-relaxed">
+        Puzzle and merge games are designed for quick, thoughtful sessions that work equally well with a mouse or touchscreen. Many titles store your local progress inside your browser session so you can pick up where you left off.
+      </p>
+      {puzzleSample.length > 0 && (
+        <div class="pt-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#d4f72a] mb-2">Explore Puzzle Games:</p>
+          <div class="flex flex-wrap gap-2">
+            {puzzleSample.map((g) => (
+              <a
+                href={`/games/${g.slug}`}
+                class="px-3.5 py-1.5 rounded-full bg-[#16052e] border border-white/15 hover:border-[#d4f72a] text-xs font-semibold text-white transition-colors"
+              >
+                {g.title} →
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  </article>
+</BaseLayout>

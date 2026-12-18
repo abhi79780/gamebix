@@ -1,14 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 ---
 
 <BaseLayout
   title="Support — Gamebix"
-  description="Get help playing browser games on Gamebix, troubleshooting game loading, fullscreen, or cookie preferences."
+  description="Get help playing browser games on Gamebix, enabling third-party game embeds in Cookie Settings, and installing the web app."
   canonicalPath="/support"
   activeNav="support"
 >
   <section class="max-w-3xl space-y-6">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Support' }]} />
+
     <div>
       <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
         GAMEBIX <span class="text-[#d4f72a]">SUPPORT</span>
@@ -19,24 +22,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
 
     <div class="space-y-4">
-      <div class="rounded-2xl bg-[#240a47] border border-white/15 p-5 sm:p-6">
-        <h2 class="text-base font-bold text-white mb-1.5">Why isn't a game loading?</h2>
+      <div class="rounded-2xl bg-[#240a47] border border-white/15 p-5 sm:p-6 space-y-2">
+        <h2 class="text-base font-bold text-white">Why isn't a game loading?</h2>
         <p class="text-sm text-white/80 leading-relaxed">
-          Make sure you have accepted cookies when prompted on the game page—Playgama's embedded games require consent before loading. If a game still doesn't load, try disabling strict ad/script blockers for Gamebix or refreshing the page.
+          Playgama's embedded games only load after you enable <strong>Third-Party Game Embeds</strong>. You can enable them directly on the game page, or open <strong>Cookie Settings</strong> in the footer, click <strong>Customize Preferences</strong>, check <strong>Third-Party Game Embeds</strong>, and save—without needing to accept advertising cookies.
         </p>
       </div>
 
-      <div class="rounded-2xl bg-[#240a47] border border-white/15 p-5 sm:p-6">
-        <h2 class="text-base font-bold text-white mb-1.5">Do I need an account or download?</h2>
+      <div class="rounded-2xl bg-[#240a47] border border-white/15 p-5 sm:p-6 space-y-2">
+        <h2 class="text-base font-bold text-white">Do I need an account or download?</h2>
         <p class="text-sm text-white/80 leading-relaxed">
-          No. All games run directly in your browser with no signup or installation required. You can optionally install Gamebix as a web app using the <strong>Download</strong> button in the header.
+          No. All games run directly in your browser with no signup required. If you want quick home-screen or desktop access, click the <strong>Download</strong> button in the header to install Gamebix as a Progressive Web App (PWA) when your browser supports install prompts, or follow the short browser-specific steps shown in the dialog.
         </p>
       </div>
 
       <div class="rounded-2xl bg-[#240a47] border border-white/15 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-white mb-1">Still need help?</h2>
-          <p class="text-sm text-white/80">Reach out to our team directly.</p>
+          <p class="text-sm text-white/80">
+            Reach out to our team via <a href="mailto:gamebixofficial@gmail.com" class="text-[#d4f72a] underline">gamebixofficial@gmail.com</a> or our contact form.
+          </p>
         </div>
         <a
           href="/contact"

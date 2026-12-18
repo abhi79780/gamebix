@@ -56,17 +56,6 @@ const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice
     </p>
   </section>
 
-  <!-- Hero Banner -->
-  <section class="relative max-w-[960px] mx-auto mb-6" aria-label="Featured artwork">
-    <div class="relative overflow-hidden rounded-[36px] sm:rounded-[52px] border-2 border-white/25 bg-[#240a47] shadow-[0_16px_48px_rgba(0,0,0,0.45)] aspect-[16/7]">
-      <img
-        src="/hero-banner.jpg"
-        alt="Stylized 3D gaming world with a controller, crown, coins, and treasure chest"
-        class="w-full h-full object-cover"
-      />
-    </div>
-  </section>
-
   <!-- Three Feature Pills -->
   <section class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-10" aria-label="Platform highlights">
     <div class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#2a0d54]/90 border border-white/20 text-xs sm:text-sm font-bold text-white shadow-sm">
@@ -103,7 +92,7 @@ const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice
         <span>TRENDING <span class="text-[#d4f72a]">GAMES</span></span>
       </h2>
       <a
-        href="/search?filter=trending"
+        href="/trending"
         class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
       >
         <span>View All</span>
@@ -173,7 +162,7 @@ const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice
         <span>NEW <span class="text-[#d4f72a]">GAMES</span></span>
       </h2>
       <a
-        href="/search?filter=new"
+        href="/new-games"
         class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
       >
         <span>View All</span>
@@ -204,7 +193,7 @@ const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice
         <span>POPULAR <span class="text-[#d4f72a]">GAMES</span></span>
       </h2>
       <a
-        href="/search?filter=popular"
+        href="/games"
         class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
       >
         <span>View All</span>

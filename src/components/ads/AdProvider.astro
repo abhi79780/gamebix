@@ -35,6 +35,9 @@ const buildConfig = getAdsConfig();
 
     const hasConsent = () => {
       try {
+        if (window.gamebixConsent && typeof window.gamebixConsent.getPrefs === 'function') {
+          return Boolean(window.gamebixConsent.getPrefs().ads);
+        }
         return localStorage.getItem('gamebix_consent') === 'accepted';
       } catch {
         return false;

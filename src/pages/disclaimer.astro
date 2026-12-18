@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="Disclaimer — Gamebix"
+  description="Legal disclaimer for Gamebix regarding third-party browser games, external links, and content accuracy."
+  canonicalPath="/disclaimer"
+  activeNav="none"
+>
+  <article class="max-w-3xl space-y-6 text-sm sm:text-base text-white/80 leading-relaxed">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Disclaimer' }]} />
+
+    <header>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        SITE <span class="text-[#d4f72a]">DISCLAIMER</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-white/60 mt-1">Last updated: December 2026</p>
+    </header>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">1. Third-Party Games & Intellectual Property</h2>
+      <p>
+        Gamebix curates and embeds HTML5 and WebGL browser games provided through the Playgama partner network. All game titles, artwork, trademarks, and in-game content remain the property of their respective developers and publishers. Gamebix does not claim ownership over third-party games and does not alter game binaries or remove original developer branding.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">2. General Information & Availability</h2>
+      <p>
+        All games, editorial guides, and descriptions on Gamebix are provided for general entertainment and informational purposes on an "as is" basis. While we strive to keep game links, controls, and descriptions accurate, third-party game availability and browser compatibility may change without notice.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">3. External Links & Advertising</h2>
+      <p>
+        Gamebix may contain links to third-party websites or display advertisements from external networks when enabled. We do not control and are not responsible for the content, privacy practices, or availability of external sites.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">4. Copyright & Takedown Contact</h2>
+      <p>
+        If you are a copyright owner or authorized representative and believe that any game, thumbnail, or content on Gamebix infringes your rights, please contact us at <a href="mailto:gamebixofficial@gmail.com" class="text-[#d4f72a] underline">gamebixofficial@gmail.com</a> or via our <a href="/contact" class="text-[#d4f72a] underline">Contact</a> page with the relevant URLs and details so we can review and address your request.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

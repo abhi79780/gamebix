@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import GameCard from '../../components/GameCard.astro';
+import EmptyCatalogState from '../../components/EmptyCatalogState.astro';
+import { getGamesCatalog } from '../../lib/playgama';
+
+const catalog = await getGamesCatalog();
+const featuredGames = catalog.games.slice(0, 72);
+---
+
+<BaseLayout
+  title="All Browser Games — Play Free Online on Gamebix"
+  description={`Browse ${catalog.games.length.toLocaleString()} free online browser games on Gamebix. Instant play on desktop, tablet, and mobile with no downloads.`}
+  canonicalPath="/games"
+  activeNav="games"
+>
+  <section class="space-y-6">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'All Games' }]} />
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+          ALL <span class="text-[#d4f72a]">GAMES</span>
+        </h1>
+        <p class="text-sm text-white/75 mt-1">
+          Showing {featuredGames.length} of {catalog.games.length.toLocaleString()} free online games.
+        </p>
+      </div>
+      <a
+        href="/search"
+        class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-xs sm:text-sm font-extrabold transition-colors"
+      >
+        Search & Filter All Games →
+      </a>
+    </div>
+
+    {catalog.status !== 'ok' ? (
+      <EmptyCatalogState status={catalog.status} message={catalog.message} />
+    ) : (
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {featuredGames.map((game) => (
+          <GameCard game={game} />
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

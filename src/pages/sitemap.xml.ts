@@ -1,25 +1,33 @@
 import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
 import { getGamesCatalog } from '../lib/playgama';
 import { HOME_CATEGORY_TILES } from '../lib/categories';
 
-const SITE_URL = 'https://gamebix.xyz';
+const SITE_URL = 'https://gamebix.vercel.app';
 
 export const GET: APIRoute = async () => {
   const catalog = await getGamesCatalog();
+  const articles = await getCollection('editorial');
 
   const staticRoutes = [
     '/',
+    '/games',
+    '/trending',
+    '/new-games',
     '/categories',
+    '/collections',
+    '/blog',
+    '/blog/game-guides',
+    '/blog/game-reviews',
+    '/blog/gaming-tips',
     '/2-player-games',
-    '/search',
-    '/favourites',
     '/support',
     '/about',
     '/contact',
-    '/privacy',
+    '/privacy-policy',
     '/terms',
-    '/cookies',
-    '/coming-soon',
+    '/cookie-policy',
+    '/disclaimer',
   ];
 
   const categorySlugs = new Set<string>();
@@ -34,6 +42,7 @@ export const GET: APIRoute = async () => {
 
   const urls = [
     ...staticRoutes,
+    ...articles.map((a) => `/blog/${a.id.replace(/\.md$/, '')}`),
     ...Array.from(categorySlugs).map((c) => `/category/${c}`),
     ...catalog.games.map((g) => `/games/${g.slug}`),
   ];

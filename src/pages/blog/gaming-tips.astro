@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="Browser Gaming Tips — Gamebix"
+  description="Practical tips for playing free browser games on Gamebix: fullscreen mode, saving favourites, and mobile orientation."
+  canonicalPath="/blog/gaming-tips"
+  activeNav="none"
+>
+  <article class="max-w-3xl space-y-6">
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: '/' },
+        { label: 'Guides & Blog', href: '/blog' },
+        { label: 'Gaming Tips' },
+      ]}
+    />
+
+    <header class="space-y-2">
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        GAMING <span class="text-[#d4f72a]">TIPS</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/80">
+        Quick ways to improve your browser-gaming experience on desktop, tablet, and mobile.
+      </p>
+    </header>
+
+    <div class="space-y-4">
+      <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-2">
+        <h2 class="text-lg font-bold text-white">Use Fullscreen for Keyboard Games</h2>
+        <p class="text-sm text-white/80 leading-relaxed">
+          In action, platformer, and runner games, pressing the Spacebar or Down Arrow can scroll the browser page. Click the lime-yellow <strong>Fullscreen</strong> button below the player to lock input cleanly to the game.
+        </p>
+      </section>
+
+      <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-2">
+        <h2 class="text-lg font-bold text-white">Save Favourites Without an Account</h2>
+        <p class="text-sm text-white/80 leading-relaxed">
+          Click the heart icon on any game card or game page to bookmark it to your <a href="/favourites" class="text-[#d4f72a] underline">Favourites</a>. Your list is stored locally in your browser—no signup required.
+        </p>
+      </section>
+
+      <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-2">
+        <h2 class="text-lg font-bold text-white">Install Gamebix as a Web App</h2>
+        <p class="text-sm text-white/80 leading-relaxed">
+          Use the <strong>Download</strong> button in the header to add Gamebix to your desktop or mobile home screen for one-tap access.
+        </p>
+      </section>
+
+      <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-2">
+        <h2 class="text-lg font-bold text-white">Rotate Your Phone for Landscape Games</h2>
+        <p class="text-sm text-white/80 leading-relaxed">
+          Many racing and 3D games are built for horizontal screens. Check the orientation indicator on each game page and rotate your device for wider controls.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

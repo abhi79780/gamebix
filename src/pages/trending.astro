@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import GameCard from '../components/GameCard.astro';
+import EmptyCatalogState from '../components/EmptyCatalogState.astro';
+import { getGamesCatalog } from '../lib/playgama';
+
+const catalog = await getGamesCatalog();
+const trendingPool = catalog.games.filter((g) => g.categories.includes('trending_now'));
+const trendingGames = (trendingPool.length > 0 ? trendingPool : catalog.games).slice(0, 48);
+---
+
+<BaseLayout
+  title="Trending Browser Games — Gamebix"
+  description="Play trending free online browser games on Gamebix. Instant play with no downloads required."
+  canonicalPath="/trending"
+  activeNav="games"
+>
+  <section class="space-y-6">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Trending Games' }]} />
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+          TRENDING <span class="text-[#d4f72a]">GAMES</span>
+        </h1>
+        <p class="text-sm text-white/75 mt-1">Top browser games currently featured on Gamebix.</p>
+      </div>
+      <a
+        href="/games"
+        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
+      >
+        Browse All Games →
+      </a>
+    </div>
+
+    {catalog.status !== 'ok' ? (
+      <EmptyCatalogState status={catalog.status} message={catalog.message} />
+    ) : (
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {trendingGames.map((game) => (
+          <GameCard game={game} />
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

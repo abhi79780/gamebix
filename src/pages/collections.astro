@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import GameCard from '../components/GameCard.astro';
+import { getGamesCatalog } from '../lib/playgama';
+
+const catalog = await getGamesCatalog();
+
+const collectionSpecs = [
+  {
+    title: 'Best Browser Games',
+    description: 'Hand-picked instant-play titles from across the Gamebix catalogue.',
+    genre: '',
+    href: '/games',
+  },
+  {
+    title: 'Best Puzzle Games',
+    description: 'Relaxing brain-teasers, matching boards, and merge adventures.',
+    genre: 'puzzle',
+    href: '/category/puzzle',
+  },
+  {
+    title: 'Best Racing Games',
+    description: 'High-speed tracks, stunts, and driving simulators.',
+    genre: 'racing',
+    href: '/category/racing',
+  },
+  {
+    title: 'Best Multiplayer Games',
+    description: 'Compete or cooperate with other players directly in your browser.',
+    genre: 'multiplayer',
+    href: '/category/multiplayer',
+  },
+  {
+    title: 'Best Action Games',
+    description: 'Fast-paced 3D challenges, combat, and exploration.',
+    genre: 'action',
+    href: '/category/action',
+  },
+  {
+    title: 'Best Casual Games',
+    description: 'Easy-to-learn cozy and arcade games for quick sessions.',
+    genre: 'cozy',
+    href: '/category/cozy',
+  },
+  {
+    title: 'Best Sports Games',
+    description: 'Soccer, basketball, and competitive sports challenges.',
+    genre: 'sports',
+    href: '/category/sports',
+  },
+  {
+    title: 'Best Strategy Games',
+    description: 'Tactical planning, tower defense, and resource management.',
+    genre: 'strategy',
+    href: '/category/strategy',
+  },
+];
+
+const collections = collectionSpecs.map((spec) => ({
+  ...spec,
+  games: (spec.genre
+    ? catalog.games.filter((g) => g.categories.includes(spec.genre))
+    : catalog.games
+  ).slice(0, 6),
+}));
+---
+
+<BaseLayout
+  title="Curated Game Collections — Gamebix"
+  description="Browse curated collections of free online browser games on Gamebix, including Puzzle, Racing, Multiplayer, Action, Casual, Sports, and Strategy."
+  canonicalPath="/collections"
+  activeNav="games"
+>
+  <section class="space-y-10">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Collections' }]} />
+
+    <header class="space-y-2">
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        CURATED <span class="text-[#d4f72a]">COLLECTIONS</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/80">
+        Themed game lists populated directly from our live Playgama catalogue.
+      </p>
+    </header>
+
+    {collections.map((col) => (
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">{col.title}</h2>
+            <p class="text-xs sm:text-sm text-white/70">{col.description}</p>
+          </div>
+          <a
+            href={col.href}
+            class="px-4 py-1.5 rounded-full bg-[#2a0d54] hover:bg-[#3a156e] border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors"
+          >
+            View All →
+          </a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {col.games.map((game) => (
+            <GameCard game={game} />
+          ))}
+        </div>
+      </section>
+    ))}
+  </section>
+</BaseLayout>

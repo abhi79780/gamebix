@@ -1,14 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 ---
 
 <BaseLayout
   title="About Us — Gamebix"
-  description="Learn about Gamebix — free instant browser games for mobile, tablet, and desktop."
+  description="Learn about Gamebix — free instant browser games, editorial guides, and curated collections for mobile, tablet, and desktop."
   canonicalPath="/about"
   activeNav="none"
 >
   <article class="max-w-3xl space-y-6">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About Us' }]} />
     <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
       ABOUT <span class="text-[#d4f72a]">GAMEBIX</span>
     </h1>

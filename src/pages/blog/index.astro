@@ -1,0 +1,115 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getGamesCatalog } from '../../lib/playgama';
+
+const catalog = await getGamesCatalog();
+const articles = await getCollection('editorial');
+---
+
+<BaseLayout
+  title="Gaming Editorial, Guides & Tips — Gamebix"
+  description="Read original browser gaming guides, metadata-backed game spotlights, practical tips, and curated game collections on Gamebix."
+  canonicalPath="/blog"
+  activeNav="none"
+>
+  <section class="space-y-8">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Guides & Blog' }]} />
+
+    <header class="max-w-3xl space-y-3">
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        GAMEBIX <span class="text-[#d4f72a]">EDITORIAL</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/80 leading-relaxed">
+        Explore practical browser-gaming guides, transparent game spotlights grounded in real Playgama catalogue data, and curated collections across {catalog.games.length.toLocaleString()} free online games.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <a
+        href="/blog/game-guides"
+        class="group rounded-3xl bg-[#240a47] border border-white/15 hover:border-[#d4f72a] p-6 space-y-2 transition-all game-card-hover"
+      >
+        <span class="inline-block px-3 py-1 rounded-full bg-[#a800ff]/25 text-[#d4f72a] text-xs font-bold uppercase">
+          Guides
+        </span>
+        <h2 class="text-xl font-extrabold text-white group-hover:text-[#d4f72a] transition-colors">
+          Game Guides
+        </h2>
+        <p class="text-sm text-white/75 leading-relaxed">
+          Learn how browser controls, WebGL performance, and popular genres like puzzle, merge, and 3D action work across desktop and mobile.
+        </p>
+      </a>
+
+      <a
+        href="/blog/game-reviews"
+        class="group rounded-3xl bg-[#240a47] border border-white/15 hover:border-[#d4f72a] p-6 space-y-2 transition-all game-card-hover"
+      >
+        <span class="inline-block px-3 py-1 rounded-full bg-[#a800ff]/25 text-[#d4f72a] text-xs font-bold uppercase">
+          Spotlights
+        </span>
+        <h2 class="text-xl font-extrabold text-white group-hover:text-[#d4f72a] transition-colors">
+          Game Reviews & Spotlights
+        </h2>
+        <p class="text-sm text-white/75 leading-relaxed">
+          Transparent overviews highlighting real catalogue games, supported devices, controls, and genres without fabricated scores.
+        </p>
+      </a>
+
+      <a
+        href="/blog/gaming-tips"
+        class="group rounded-3xl bg-[#240a47] border border-white/15 hover:border-[#d4f72a] p-6 space-y-2 transition-all game-card-hover"
+      >
+        <span class="inline-block px-3 py-1 rounded-full bg-[#a800ff]/25 text-[#d4f72a] text-xs font-bold uppercase">
+          Tips
+        </span>
+        <h2 class="text-xl font-extrabold text-white group-hover:text-[#d4f72a] transition-colors">
+          Gaming Tips
+        </h2>
+        <p class="text-sm text-white/75 leading-relaxed">
+          Practical tips for fullscreen play, saving favourites locally without an account, and choosing landscape or portrait games.
+        </p>
+      </a>
+
+      <a
+        href="/collections"
+        class="group rounded-3xl bg-[#240a47] border border-white/15 hover:border-[#d4f72a] p-6 space-y-2 transition-all game-card-hover"
+      >
+        <span class="inline-block px-3 py-1 rounded-full bg-[#a800ff]/25 text-[#d4f72a] text-xs font-bold uppercase">
+          Curated
+        </span>
+        <h2 class="text-xl font-extrabold text-white group-hover:text-[#d4f72a] transition-colors">
+          Curated Collections
+        </h2>
+        <p class="text-sm text-white/75 leading-relaxed">
+          Themed game lists built directly from our live Playgama catalogue—from Cozy Merge & Puzzle to Multiplayer and Racing.
+        </p>
+      </a>
+    </div>
+
+    {articles.length > 0 && (
+      <div class="space-y-4 pt-2">
+        <h2 class="text-xl font-extrabold text-white">Latest Articles</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {articles.map((article) => (
+            <a
+              href={`/blog/${article.id.replace(/\.md$/, '')}`}
+              class="group rounded-2xl bg-[#240a47] border border-white/15 hover:border-[#d4f72a] p-5 space-y-2 transition-all game-card-hover"
+            >
+              <span class="text-[11px] font-bold uppercase text-[#d4f72a]">
+                {article.data.category}
+              </span>
+              <h3 class="text-base font-extrabold text-white group-hover:text-[#d4f72a] transition-colors">
+                {article.data.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-white/75 line-clamp-3">
+                {article.data.description}
+              </p>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+</BaseLayout>

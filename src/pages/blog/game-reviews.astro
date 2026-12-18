@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getGamesCatalog } from '../../lib/playgama';
+import { formatCategoryName } from '../../lib/categories';
+
+const catalog = await getGamesCatalog();
+const spotlights = catalog.games.slice(0, 6);
+---
+
+<BaseLayout
+  title="Game Spotlights & Overviews — Gamebix"
+  description="Metadata-backed game spotlights from the Gamebix Playgama catalogue with real descriptions, genres, and supported devices."
+  canonicalPath="/blog/game-reviews"
+  activeNav="none"
+>
+  <section class="max-w-4xl space-y-8">
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: '/' },
+        { label: 'Guides & Blog', href: '/blog' },
+        { label: 'Game Reviews' },
+      ]}
+    />
+
+    <header class="space-y-2">
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        GAME <span class="text-[#d4f72a]">SPOTLIGHTS</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/80 leading-relaxed">
+        At Gamebix, we do not publish fabricated star ratings or invented reviews. Below are transparent overviews of real titles in our catalogue, using verified Playgama metadata.
+      </p>
+    </header>
+
+    <div class="space-y-5">
+      {spotlights.map((game) => (
+        <article class="rounded-3xl bg-[#240a47] border border-white/15 p-5 sm:p-6 flex flex-col sm:flex-row gap-5 items-start">
+          {game.thumbnail && (
+            <a href={`/games/${game.slug}`} class="shrink-0 w-full sm:w-52 aspect-[4/3] rounded-2xl overflow-hidden bg-[#16052e] border border-white/10">
+              <img
+                src={game.thumbnail}
+                alt={game.title}
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover"
+              />
+            </a>
+          )}
+          <div class="flex-1 min-w-0 space-y-2.5">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">
+              <a href={`/games/${game.slug}`} class="hover:text-[#d4f72a] transition-colors">
+                {game.title}
+              </a>
+            </h2>
+            <div class="flex flex-wrap gap-1.5">
+              {game.categories.slice(0, 4).map((cat) => (
+                <a
+                  href={`/category/${cat}`}
+                  class="px-2.5 py-0.5 rounded-full bg-[#16052e] border border-white/10 text-[11px] font-semibold text-white/80 hover:border-[#d4f72a]"
+                >
+                  {formatCategoryName(cat)}
+                </a>
+              ))}
+            </div>
+            <p class="text-sm text-white/80 leading-relaxed line-clamp-3">
+              {game.description || `Play ${game.title} free in your browser on Gamebix.`}
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              {game.mobileReady && game.mobileReady.length > 0 && (
+                <span class="text-xs text-white/65">
+                  Supported: {game.mobileReady.join(' • ')}
+                </span>
+              )}
+              <a
+                href={`/games/${game.slug}`}
+                class="inline-flex items-center px-4 py-1.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-xs font-extrabold transition-colors"
+              >
+                Play Now →
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

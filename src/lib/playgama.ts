@@ -17,6 +17,8 @@ export interface GameItem {
   categories: string[];
   orientation?: string;
   playCount?: number;
+  mobileReady?: string[];
+  supportedLanguages?: string[];
   controlsText?: string;
   controls?: PlaygamaControls;
   allow?: string;
@@ -62,7 +64,7 @@ function getClid(): string {
     typeof process !== 'undefined' && process.env
       ? process.env.PLAYGAMA_CLID
       : undefined;
-  return (fromImportMeta || fromProcess || '').trim();
+  return (fromImportMeta || fromProcess || 'gamebixofficial@gmail.com').trim();
 }
 
 export function getContactEmail(): string {
@@ -74,7 +76,7 @@ export function getContactEmail(): string {
     typeof process !== 'undefined' && process.env
       ? process.env.CONTACT_EMAIL
       : undefined;
-  return (fromImportMeta || fromProcess || '').trim();
+  return (fromImportMeta || fromProcess || 'gamebixofficial@gmail.com').trim();
 }
 
 function pickThumbnail(raw: Record<string, any>): { thumbnail: string; icon: string } {
@@ -192,6 +194,13 @@ function normalizeGame(raw: Record<string, any>, clid: string): GameItem | null 
     }
   }
 
+  const mobileReady = Array.isArray(raw.mobileReady)
+    ? raw.mobileReady.filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0)
+    : undefined;
+  const supportedLanguages = Array.isArray(raw.supportedLanguages)
+    ? raw.supportedLanguages.filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0)
+    : undefined;
+
   return {
     id,
     slug,
@@ -203,6 +212,8 @@ function normalizeGame(raw: Record<string, any>, clid: string): GameItem | null 
     categories,
     orientation,
     playCount,
+    mobileReady,
+    supportedLanguages,
     controlsText,
     controls,
     allow: extractAllowAttr(raw.embed),

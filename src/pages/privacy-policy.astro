@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="Privacy Policy — Gamebix"
+  description="Read the Gamebix Privacy Policy covering browser storage, contact form handling, Playgama third-party game embeds, advertising disclosures, and your privacy rights."
+  canonicalPath="/privacy-policy"
+  activeNav="none"
+>
+  <article class="max-w-3xl space-y-6 text-sm sm:text-base text-white/80 leading-relaxed">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Privacy Policy' }]} />
+
+    <header>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+        PRIVACY <span class="text-[#d4f72a]">POLICY</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-white/60 mt-1">Last updated: December 2026</p>
+    </header>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">1. Overview & No User Accounts</h2>
+      <p>
+        Gamebix (<strong>https://gamebix.vercel.app</strong>) is a free browser-gaming website. We do not require user registration, login, or accounts, and we do not operate a user database or store personal profiles.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">2. Local Browser Storage & Favourites</h2>
+      <p>
+        To remember your preferences on your device, Gamebix stores the following keys in your browser's <code class="text-[#d4f72a]">localStorage</code>:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5 text-white/75">
+        <li><strong class="text-white">Favourite Games</strong> (<code class="text-xs">gamebix_fav_ids</code>): Game IDs you save to your Favourites list.</li>
+        <li><strong class="text-white">Recently Played</strong> (<code class="text-xs">gamebix_recent</code>): Recent games you opened on this device.</li>
+        <li><strong class="text-white">Consent Choices</strong> (<code class="text-xs">gamebix_consent</code> &amp; <code class="text-xs">gamebix_consent_prefs</code>): Your Accept, Reject, or customized preferences for third-party game embeds and advertising.</li>
+      </ul>
+      <p class="text-xs sm:text-sm text-white/70">
+        This data remains in your browser and is not transmitted to a Gamebix database. You can clear it anytime through your browser settings or the Favourites page.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">3. Contact Form & Email Communications</h2>
+      <p>
+        When you use the <a href="/contact" class="text-[#d4f72a] underline">Contact</a> page, you provide your name, email address, topic, and message. Depending on your environment configuration, your message is either submitted to a configured form endpoint or opened as a draft in your own email client (<code class="text-xs">mailto:</code>). Gamebix does not store contact form submissions in an on-site database; any email or inquiry you send is used solely to respond to your support, privacy, or copyright request.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">4. Website Analytics</h2>
+      <p>
+        Gamebix does not currently run first-party or Google Analytics tracking scripts. Standard web-hosting infrastructure (such as Vercel) may process basic server-level request logs (for example, IP address and user agent) strictly for security, routing, and uptime.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">5. Third-Party Game Embeds (Playgama)</h2>
+      <p>
+        Playable games on Gamebix are embedded from <strong>Playgama</strong> (<code class="text-xs">playgama.com</code>). Game iframes do not load until you grant consent for third-party game embeds. When you accept, Playgama and the game's runtime may process technical data (such as IP address, browser type, device orientation, and session identifiers) and set cookies or local storage to deliver gameplay and in-game advertisements.
+      </p>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">6. Advertising & Google AdSense</h2>
+      <p>
+        Advertising is disabled by default until valid publisher credentials are configured and enabled. When enabled, Gamebix may use <strong>Google AdSense</strong> to display advertisements. Third-party vendors, including Google, may use cookies or device identifiers to serve ads based on your prior visits to this or other websites.
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5 text-white/75">
+        <li>No advertising scripts are loaded before you grant advertising consent.</li>
+        <li>For visitors in the European Economic Area (EEA), the UK, and Switzerland, personalized advertising requires consent via a Google-certified Consent Management Platform (CMP) supporting the IAB Transparency and Consent Framework (TCF).</li>
+        <li>You can opt out of personalized Google advertising anytime via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" class="text-[#d4f72a] underline">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" class="text-[#d4f72a] underline">aboutads.info</a>.</li>
+      </ul>
+    </section>
+
+    <section class="rounded-2xl bg-[#240a47] border border-white/15 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">7. Your Privacy Rights & Contact</h2>
+      <p>
+        Depending on your region (including the EEA, UK, Switzerland, and applicable US states), you may withdraw or customize consent at any time, clear locally stored browser data, or contact us with privacy questions at <a href="mailto:gamebixofficial@gmail.com" class="text-[#d4f72a] underline">gamebixofficial@gmail.com</a>.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <button
+          type="button"
+          id="privacy-open-consent"
+          class="px-5 py-2.5 rounded-full bg-[#d4f72a] hover:bg-[#c2e619] text-[#140724] text-sm font-extrabold transition-colors cursor-pointer"
+        >
+          Manage Cookie Preferences
+        </button>
+        <a
+          href="/contact"
+          class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-bold transition-colors"
+        >
+          Contact Us
+        </a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('privacy-open-consent');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (window.gamebixConsent) {
+          window.gamebixConsent.openBanner();
+        }
+      });
+    }
+  })();
+</script>
