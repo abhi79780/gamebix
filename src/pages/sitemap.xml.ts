@@ -20,7 +20,6 @@ export const GET: APIRoute = async () => {
     '/blog/game-guides',
     '/blog/game-reviews',
     '/blog/gaming-tips',
-    '/2-player-games',
     '/support',
     '/about',
     '/contact',

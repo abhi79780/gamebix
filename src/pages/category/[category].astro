@@ -5,6 +5,7 @@ import GameCard from '../../components/GameCard.astro';
 import EmptyCatalogState from '../../components/EmptyCatalogState.astro';
 import { getGamesCatalog } from '../../lib/playgama';
 import { HOME_CATEGORY_TILES, formatCategoryName } from '../../lib/categories';
+import { CATEGORY_EDITORIAL } from '../../lib/category-content';
 
 export async function getStaticPaths() {
   const catalog = await getGamesCatalog();
@@ -30,6 +31,7 @@ const categoryName = formatCategoryName(category || '');
 const filteredGames = catalog.games.filter((g) => g.categories.includes((category || '').toLowerCase()));
 const visibleGames = filteredGames.slice(0, 72);
 const hasMore = filteredGames.length > visibleGames.length;
+const editorial = CATEGORY_EDITORIAL[(category || '').toLowerCase()];
 ---
 
 <BaseLayout
@@ -67,6 +69,12 @@ const hasMore = filteredGames.length > visibleGames.length;
       </a>
     </div>
 
+    {editorial && (
+      <p class="text-sm sm:text-base text-white/80 leading-relaxed max-w-4xl mb-6">
+        {editorial.intro}
+      </p>
+    )}
+
     {catalog.status !== 'ok' ? (
       <EmptyCatalogState status={catalog.status} message={catalog.message} />
     ) : filteredGames.length === 0 ? (
@@ -97,6 +105,36 @@ const hasMore = filteredGames.length > visibleGames.length;
             </a>
           </div>
         )}
+      </div>
+    )}
+
+    {editorial && (
+      <div class="mt-12 space-y-6">
+        <div class="rounded-3xl bg-[#240a47] border border-white/15 p-6 sm:p-8 space-y-4">
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">
+            {categoryName} Games — Frequently Asked Questions
+          </h2>
+          <div class="space-y-4">
+            {editorial.faqs.map((faq) => (
+              <div class="border-b border-white/10 pb-3 last:border-b-0 last:pb-0">
+                <h3 class="text-sm sm:text-base font-bold text-white mb-1">{faq.question}</h3>
+                <p class="text-xs sm:text-sm text-white/75 leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-white/60 mr-1">Related:</span>
+          {editorial.relatedLinks.map((link) => (
+            <a
+              href={link.href}
+              class="px-3.5 py-1.5 rounded-full bg-[#240a47] border border-white/15 hover:border-[#d4f72a] text-xs font-semibold text-white transition-colors"
+            >
+              {link.label} →
+            </a>
+          ))}
+        </div>
       </div>
     )}
   </section>

@@ -4,6 +4,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/2-player-games",
+      "destination": "/category/two-player",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

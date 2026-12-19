@@ -1,12 +1,13 @@
 ---
 interface Props {
-  activeNav?: 'games' | 'community' | 'merch' | 'support' | 'none';
+  activeNav?: 'games' | 'guides' | 'support' | 'none';
 }
 
 const { activeNav = 'games' } = Astro.props;
 
 const navLinks = [
   { id: 'games', label: 'Games', href: '/' },
+  { id: 'guides', label: 'Guides', href: '/blog/game-guides' },
   { id: 'support', label: 'Support', href: '/support' },
 ] as const;
 ---
