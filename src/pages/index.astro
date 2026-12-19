@@ -18,6 +18,21 @@ const newGames = (newPool.length > 0 ? newPool : catalog.games.slice(6, 12)).sli
 
 const popularPool = catalog.games.filter((g) => g.categories.includes('recommended'));
 const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice(12, 18)).slice(0, 6);
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Gamebix',
+  url: 'https://www.gamebix.website',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: 'https://www.gamebix.website/search?q={search_term_string}',
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
 ---
 
 <BaseLayout
@@ -26,6 +41,7 @@ const popularGames = (popularPool.length > 0 ? popularPool : catalog.games.slice
   canonicalPath="/"
   activeNav="games"
 >
+  <script type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />
   <!-- Big Heading -->
   <section class="text-center pt-2 sm:pt-4 pb-6">
     <h1 class="font-display font-bold uppercase tracking-tight leading-[0.98] text-4xl sm:text-5xl md:text-6xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] inline-block">

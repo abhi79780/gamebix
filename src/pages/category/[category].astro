@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import GameCard from '../../components/GameCard.astro';
 import EmptyCatalogState from '../../components/EmptyCatalogState.astro';
 import { getGamesCatalog } from '../../lib/playgama';
@@ -38,6 +39,13 @@ const hasMore = filteredGames.length > visibleGames.length;
   activeNav="games"
 >
   <section aria-labelledby="category-heading">
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: '/' },
+        { label: 'Categories', href: '/categories' },
+        { label: categoryName },
+      ]}
+    />
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
       <div>
         <h1 id="category-heading" class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">

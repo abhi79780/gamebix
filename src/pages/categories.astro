@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CategoryTileIcon from '../components/CategoryTileIcon.astro';
 import { HOME_CATEGORY_TILES, formatCategoryName } from '../lib/categories';
 import { getGamesCatalog } from '../lib/playgama';
@@ -16,6 +17,7 @@ const extraCategories = catalog.categories.filter((c) => !featuredSlugs.has(c));
   activeNav="games"
 >
   <section class="space-y-8">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Categories' }]} />
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
